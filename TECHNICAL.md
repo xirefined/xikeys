@@ -28,11 +28,6 @@ number), once as it loads; the US layout's if that fails.
 
 If the pattern is not found (the game updated), nothing counts and the keys are the game's.
 
-## Where it came from
-
-It was made in xihdui (which draws those hints) and taken out before it was released there: xihdui draws, and this is keys.
-There the screens were told by the text drawn; here by the menu's name, so it needs no other addon.
-
 ## Build and install from source
 
 ```

@@ -15,7 +15,7 @@ both, which is why the menu opens.) xikeys makes the top row's keys count there.
 | **+** | Character creator, the name | Makes up a random name |
 | **5** | Character creator, every screen but the name | Changes the view |
 
-- One press of yours is one press of the key the game listens for. Nothing is pressed for you.
+- One press is one press of the key the game listens for. Nothing is pressed automatically.
 - Only where it counts: not while you type (a + in chat is a +), and not with no menu open. The keys keep what they do.
 - The numeric keypad, if you have one, works as ever.
 - It finds the + of your keyboard's layout (a German keyboard's is elsewhere than a US one's).
@@ -63,13 +63,13 @@ number; nothing is downloaded). `/xk update off` turns the check off.
 
 `/addon unload xikeys`, delete `addons\xikeys`, and remove the line from your Ashita script.
 
-## Good to know
+## Notes
 
 - Works on its own, and with the rest of the suite: xihdui, ximap, xirange, xiperf, imguiscale, xikeys. To load them all,
   in this order: `/addon load imguiscale`, `/addon load xiperf`, `/addon load xihdui`, `/addon load xirange`,
   `/addon load ximap`, `/addon load xikeys`
 - Like every addon that changes the game, it's outside Square Enix's terms of service. Use at your own risk.
-- Linux/Wine: untested; reports welcome.
+- Linux/Wine: untested.
 
 ## Contributing
 
@@ -77,6 +77,6 @@ Reports, ideas and fixes are welcome: see CONTRIBUTING.md in the [repository](ht
 
 ## Credits and licence
 
-MIT ([LICENSE](LICENSE)), by petreman. The code is written by Claude (Anthropic) and checked in game by the author. The
+MIT ([LICENSE](LICENSE)). The code is written with AI (Claude, by Anthropic) and tested in game. The
 pattern that finds the game's open menu is the one other Ashita addons use (minimapcontrol among them).
 How it works: [TECHNICAL.md](TECHNICAL.md). Changes: [CHANGELOG.md](CHANGELOG.md).
