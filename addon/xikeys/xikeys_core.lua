@@ -5,7 +5,7 @@
 local core = {};
 
 -- DirectInput's numbers for the keys
-core.TOP_5, core.PAD_5, core.PAD_PLUS, core.US_PLUS = 0x06, 0x4C, 0x4E, 0x0D;
+core.TOP_5, core.PAD_5, core.PAD_PLUS, core.US_PLUS, core.LSHIFT, core.RSHIFT = 0x06, 0x4C, 0x4E, 0x0D, 0x2A, 0x36;
 
 -- The menu the game has open, from its name in memory ('menu    loby2win'): 'loby2win', or '' for none.
 function core.menu(name)
@@ -24,10 +24,11 @@ function core.active(menu, typing)
 end
 
 -- The keyboard's state (256 bytes, by DirectInput's numbers, the top bit set while a key is down) with the keypad's keys
--- down for those that count as them. plus_key: the top row's + on this keyboard. Returns whether anything was set.
-function core.apply(st, plus_key, plus, five)
+-- down for those that count as them. plus_key: the top row's + on this keyboard; shifted: its + is a digit's key with Shift
+-- (Swiss, Hungarian...): the digit alone does not count. Returns whether anything was set.
+function core.apply(st, plus_key, plus, five, shifted)
     local did = false;
-    if (plus and st[plus_key] >= 0x80) then st[core.PAD_PLUS] = 0x80; did = true; end
+    if (plus and st[plus_key] >= 0x80 and (not shifted or st[core.LSHIFT] >= 0x80 or st[core.RSHIFT] >= 0x80)) then st[core.PAD_PLUS] = 0x80; did = true; end
     if (five and st[core.TOP_5] >= 0x80) then st[core.PAD_5] = 0x80; did = true; end
     return did;
 end

@@ -29,6 +29,8 @@ st = keys(0x0D); check(not core.apply(st, 0x0D, false, true) and st[core.PAD_PLU
 st = keys(core.TOP_5); check(core.apply(st, 0x0D, true, true) and st[core.PAD_5] == 0x80, '5');
 st = keys(core.TOP_5); check(not core.apply(st, 0x0D, true, false) and st[core.PAD_5] == 0, '5 where it does not count');
 st = keys(0x1B); check(core.apply(st, 0x1B, true, false) and st[core.PAD_PLUS] == 0x80, 'another layout\'s +');
+st = keys(0x02); check(not core.apply(st, 0x02, true, false, true) and st[core.PAD_PLUS] == 0, 'a + that is Shift and a digit: the digit alone does not count');
+st = keys(0x02, 0x36); check(core.apply(st, 0x02, true, false, true) and st[core.PAD_PLUS] == 0x80, '... with Shift it does');
 st = keys(0x1E); check(not core.apply(st, 0x0D, true, true) and st[core.PAD_PLUS] == 0 and st[core.PAD_5] == 0, 'other keys: nothing');
 print(('test_core.lua: %d checks, %d failed'):format(n, bad));
 os.exit(bad == 0 and 0 or 1);

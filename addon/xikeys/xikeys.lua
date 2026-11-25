@@ -13,7 +13,7 @@
 
 addon.name      = 'xikeys';
 addon.author    = 'petreman';
-addon.version   = '1.0.0';
+addon.version   = '1.0.1';
 addon.desc      = 'The game\'s + and 5 shortcuts on keyboards without a numeric keypad.';
 addon.link      = 'https://github.com/petreman/xikeys';
 
@@ -35,16 +35,19 @@ local state = T{ settings = nil, menu = '', typing = false, plus = false, five =
 
 local function say(m) print(chat.header(addon.name):append(chat.message(m))); end
 
--- The top row's + on this keyboard's layout (US: the = key), by its scan code, DirectInput's number for it.
+-- The top row's + on this keyboard's layout (US: the = key, with Shift or not), by its scan code, DirectInput's number for it;
+-- and whether it is a digit's key, whose + then needs Shift.
 local function plus_key()
+    local shift = false;
     local ok, k = pcall(function ()
         local vk = ffi.C.VkKeyScanA(0x2B);                     -- '+'
         if (vk == -1) then return 0; end
+        shift = bit.band(bit.rshift(vk, 8), 1) == 1;
         return ffi.C.MapVirtualKeyA(bit.band(vk, 0xFF), 0);
     end);
     k = ok and tonumber(k) or 0;
-    if (k > 0 and k < 0x80 and k ~= core.PAD_PLUS) then return k; end
-    return core.US_PLUS;
+    if (k > 0 and k < 0x80 and k ~= core.PAD_PLUS) then return k, shift and k >= 0x02 and k <= 0x0B; end
+    return core.US_PLUS, false;
 end
 
 -- The menu the game has open (the pattern other addons use: minimapcontrol, ximap)
@@ -73,7 +76,7 @@ end);
 ashita.events.register('load', 'load_cb', function ()
     update.start('petreman/xikeys');
     state.settings = settings.load(defaults);
-    state.plus_key = plus_key();
+    state.plus_key, state.shifted = plus_key();
 end);
 
 -- Each frame: what the game shows. (The keys follow it, a frame later at most.)
@@ -86,7 +89,7 @@ end);
 -- The keyboard's state as the game reads it.
 ashita.events.register('key_state', 'key_state_cb', function (e)
     if (state.settings == nil or not state.settings.on or not (state.plus or state.five) or e.data_raw == nil) then return; end
-    local did = core.apply(ffi.cast('uint8_t*', e.data_raw), state.plus_key, state.plus, state.five);
+    local did = core.apply(ffi.cast('uint8_t*', e.data_raw), state.plus_key, state.plus, state.five, state.shifted);
     if (did and not state.down) then state.presses = state.presses + 1; end
     state.down = did;
 end);
