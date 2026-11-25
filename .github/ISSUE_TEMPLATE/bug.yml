@@ -1,0 +1,57 @@
+name: Something's wrong
+description: A bug, a crash, or a key that does the wrong thing with xikeys
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. In game, type `/xk report`: it copies a report to the clipboard (and saves it to
+        `addons\xikeys\report.txt`). It holds the versions, the menu open and xikeys's state, and no paths or
+        names. Paste it below.
+  - type: textarea
+    id: report
+    attributes:
+      label: The report
+      description: Paste what `/xk report` copied. If xikeys won't load at all, say so and give your xikeys and Ashita versions instead.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw. Copy any message from the chat log.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      description: Where you were and what you did, step by step. Say if it happens every time or now and then.
+      placeholder: |
+        1. Open the equipment menu
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Screenshots
+      description: Drag a screenshot of the menu you were in here.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I'm on the newest xikeys (`/xk update now` says if a newer one is out).
+          required: false
+        - label: Nothing I attached shows anything private (chat, names) I don't want public.
+          required: true

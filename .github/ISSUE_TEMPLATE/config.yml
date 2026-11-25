@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: How to install and use xikeys
+    url: https://github.com/petreman/xikeys#readme
+    about: Install steps, commands and troubleshooting.
