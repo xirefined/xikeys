@@ -32,5 +32,20 @@ st = keys(0x1B); check(core.apply(st, 0x1B, true, false) and st[core.PAD_PLUS] =
 st = keys(0x02); check(not core.apply(st, 0x02, true, false, true) and st[core.PAD_PLUS] == 0, 'a + that is Shift and a digit: the digit alone does not count');
 st = keys(0x02, 0x36); check(core.apply(st, 0x02, true, false, true) and st[core.PAD_PLUS] == 0x80, '... with Shift it does');
 st = keys(0x1E); check(not core.apply(st, 0x0D, true, true) and st[core.PAD_PLUS] == 0 and st[core.PAD_5] == 0, 'other keys: nothing');
+-- core.wanted: the same rule from a table of keys down (Windower's build), keys not in it up
+local p, f = core.wanted({ [0x0D] = 0x80 }, 0x0D, true, true); check(p and not f, 'wanted: + down')
+p, f = core.wanted({ [core.TOP_5] = 0x80 }, 0x0D, true, true); check(not p and f, 'wanted: 5 down')
+p, f = core.wanted({ [0x0D] = 0x80, [core.TOP_5] = 0x80 }, 0x0D, false, false); check(not p and not f, 'wanted: where neither counts')
+p, f = core.wanted({}, 0x0D, true, true); check(p == false and f == false, 'wanted: nothing down (false, not nil)')
+p = core.wanted({ [0x02] = 0x80 }, 0x02, true, false, true); check(not p, 'wanted: a Shift +, the digit alone')
+p = core.wanted({ [0x02] = 0x80, [core.LSHIFT] = 0x80 }, 0x02, true, false, true); check(p, 'wanted: ... with Shift')
+p = core.wanted({ [0x0D] = 0 }, 0x0D, true, true); check(not p, 'wanted: a key let go')
+-- core.plus_from: VkKeyScan's and MapVirtualKey's answers
+local k, sh = core.plus_from(0x1BB, 0x0D); check(k == 0x0D and not sh, 'plus_from: US (= with Shift: not a digit)')
+k, sh = core.plus_from(0x00BB, 0x1B); check(k == 0x1B and not sh, 'plus_from: German (its own key)')
+k, sh = core.plus_from(0x0131, 0x02); check(k == 0x02 and sh, 'plus_from: Swiss (Shift and 1)')
+k, sh = core.plus_from(-1, 0); check(k == core.US_PLUS and not sh, 'plus_from: no answer: the US key')
+k, sh = core.plus_from(0x6B, 0x4E); check(k == core.US_PLUS, 'plus_from: the keypad own key: the US key')
+k, sh = core.plus_from(nil, nil); check(k == core.US_PLUS, 'plus_from: nothing known')
 print(('test_core.lua: %d checks, %d failed'):format(n, bad));
 os.exit(bad == 0 and 0 or 1);

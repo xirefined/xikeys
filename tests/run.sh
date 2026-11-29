@@ -1,8 +1,10 @@
 #!/bin/bash
-# The Lua tests and a syntax check of every addon file (Linux and WSL: needs luajit)
+# The Lua tests and a syntax check of every addon file (Linux and WSL: needs luajit): Ashita's build and Windower's.
+# (The Windower DLL's own test, build/test_wmodule.exe, needs Windows and Windower: tools\install.ps1 runs it.)
 cd "$(dirname "$0")/.."
 fail=0
-for f in $(git ls-files 'addon/*.lua'); do luajit -e "assert(loadfile([[$f]]))" || fail=1; done
-cd tests && luajit test_core.lua || fail=1
-luajit test_xireport.lua || fail=1
+files=$(git ls-files 'addon/*.lua' 'windower/*.lua' 2>/dev/null)
+[ -n "$files" ] || files=$(find addon windower -name '*.lua')
+for f in $files; do luajit -e "assert(loadfile([[$f]]))" || fail=1; done
+cd tests && for t in test_core test_addon test_windower lua51_check test_xireport; do luajit $t.lua || fail=1; done
 exit $fail

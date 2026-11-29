@@ -18,7 +18,9 @@ form there too.
 
 **Using an AI assistant?** It reads [AGENTS.md](AGENTS.md) (Claude Code through CLAUDE.md; most others by themselves; else point it there).
 
-- **The addon** is Lua: edit it in Ashita's folder or copy it there, then `/addon reload xikeys`.
+- **The addon** is Lua: edit it in Ashita's folder or copy it there, then `/addon reload xikeys`. Most of it is shared
+  with the Windower build (`addon/xikeys/xk_app.lua`, `xikeys_core.lua`): `tools\install.ps1 -Windower <folder>` builds
+  that one's DLL (WSL with MinGW) and copies it, then `//lua reload xikeys`.
 - **Tests:** `bash tests/run.sh` (LuaJIT). GitHub runs them on every pull request.
 - A pull request says what it fixes or does better, how it was checked, and the lines for the changelog. AI-written code is accepted if it is stated
   and has been run.

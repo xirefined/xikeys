@@ -1,0 +1,172 @@
+-- xikeys's Windower 4 build run with a stand-in Windower and a stand-in for its DLL (no game): load, menus read from the
+-- game's memory, the keypad's keys pressed and let go with the top row's (Windower's setkey), not while typing nor with
+-- no menu, the creator's 5, a layout whose + is Shift and a digit, every command, the settings kept, the report, unload,
+-- a missing DLL. ffi is taken away first, as Windower's Lua has none. Run: luajit test_windower.lua (from tests\).
+package.loaded.ffi, package.preload.ffi = nil, function () error('no ffi on Windower') end
+package.path = '../windower/xikeys/?.lua;../addon/xikeys/?.lua;' .. package.path
+local tmp = os.getenv('TMPDIR') or '/tmp'
+local addon_path = tmp .. '/xk_test_windower/'
+os.execute(('rm -rf %s && mkdir -p %sdata'):format(addon_path, addon_path))
+
+local fails, n = 0, 0
+local function check(c, msg) n = n + 1; if not c then fails = fails + 1; io.write('FAIL  ', msg, '\n') end end
+
+-- the game's memory: the menu pointer chain the pattern finds (at 0x1000 + 16), its name at the window object's head
+local MENU_AT = 0x1010
+local mem = { [MENU_AT] = 0x2000, [0x2000] = 0x3000, [0x3004] = 0x4000 }
+local menu_text = ''
+local function set_menu(name) menu_text = name == '' and '' or ('menu    ' .. name) end
+local layout = { vk = 0x1BB, sc = 0x0D }        -- (US: + is Shift and =, scan code 0x0D)
+
+-- the DLL's module: bind gives each export as a Lua function, buf a table indexed from 0
+local bound = {}
+local dll_present = true
+local function module()
+    return {
+        buf = function (_, k) local b = {}; for i = 0, k - 1 do b[i] = 0 end return b end,
+        str = function () return '' end,
+        bind = function (name, sig)
+            bound[name] = sig
+            if name == 'xk_mem_find' then return function (pat, off) return pat == '8B480C85C974??8B510885D274??3B05' and 0x1000 + off or 0 end end
+            if name == 'xk_mem_read' then return function (a, out, k)
+                if a >= 0x4046 and a < 0x4046 + 16 then
+                    for i = 0, k - 1 do local ch = menu_text:byte(a - 0x4046 + i + 1); out[i] = ch or 0 end
+                    return 1
+                end
+                if mem[a] == nil then return 0 end
+                out[0] = mem[a]; return 1
+            end end
+            if name == 'xk_vk_scan' then return function (ch) return ch == 0x2B and layout.vk or -1 end end
+            if name == 'xk_map_vk' then return function (code) return code == layout.vk % 256 and layout.sc or 0 end end
+            if name == 'xk_test_find' then return function () return 0 end end
+            return nil
+        end,
+    }
+end
+local loaded_from = nil
+package.loadlib = function (file, fn)
+    loaded_from = file
+    if not dll_present then return nil, 'The specified module could not be found.' end
+    if fn ~= 'luaopen_xikeys' then return nil, 'no ' .. fn end
+    return module
+end
+
+-- Windower's config library: the defaults, kept in a table; saving counted
+local saved, kept = 0, nil
+package.loaded.config = {
+    load = function (d) local o = {} for k, v in pairs(kept or d) do o[k] = v end return o end,
+    save = function (s) saved = saved + 1; kept = { on = s.on } end,
+    register = function () end,
+}
+
+local events, said, sent = {}, {}, {}
+local info = { chat_open = false, logged_in = true }
+_addon = {}
+windower = {
+    addon_path = addon_path,
+    register_event = function (ev, fn) events[ev] = fn end,
+    add_to_chat = function (_, m) said[#said + 1] = m end,
+    send_command = function (c) sent[#sent + 1] = c end,
+    ffxi = { get_info = function () return info end },
+}
+local function last_said() return said[#said] or '' end
+local function frame() events['prerender']() end
+local function key(dik, down) return events['keyboard'](dik, down, 0, false) end
+local function cmds() local t = table.concat(sent, '|'); sent = {}; return t end
+local function load_addon()
+    events, said, sent = {}, {}, {}
+    package.loaded['xikeys'], package.loaded['xk_app'], package.loaded['xk_host_windower'], package.loaded['xikeys_core'], package.loaded['xk_cdef'] = nil, nil, nil, nil, nil
+    dofile('../windower/xikeys/xikeys.lua')
+    events['load']()
+end
+
+load_addon()
+check(_addon.name == 'xikeys' and _addon.commands[2] == 'xk', 'the addon names itself and //xk')
+check(loaded_from == addon_path .. 'xikeys-' .. _addon.version .. '-windower.dll', 'its DLL, by its version, beside it: ' .. tostring(loaded_from))
+for _, e in ipairs({ 'xk_mem_find', 'xk_mem_read', 'xk_vk_scan', 'xk_map_vk' }) do check(bound[e] ~= nil, 'bound: ' .. e) end
+check(bound.xk_mem_find == 'usi' and bound.xk_mem_read == 'iipi' and bound.xk_vk_scan == 'ii' and bound.xk_map_vk == 'uii', 'their signatures from xk_cdef')
+check(#said == 0, 'nothing said on load: ' .. last_said())
+
+-- no menu: the top row's + is the game's
+set_menu(''); frame()
+check(key(0x0D, true) == false and cmds() == '', 'no menu: + pressed, nothing held (the key itself passes)')
+key(0x0D, false); check(cmds() == '', '... let go, nothing')
+
+-- the item list: + held with the top row's, let go with it; one press is one press
+set_menu('inventor'); frame()
+key(0x0D, true); check(cmds() == 'setkey numpad+ down', 'items: + down holds the keypad\'s')
+key(0x0D, true); frame(); frame(); check(cmds() == '', '... held (repeats, frames): nothing more')
+key(0x0D, false); check(cmds() == 'setkey numpad+ up', '... let go with it')
+key(0x06, true); check(cmds() == '', 'items: 5 is the game\'s')
+key(0x06, false)
+
+-- the menu closes while + is held: the keypad's let go at once
+key(0x0D, true); cmds()
+set_menu(''); frame(); check(cmds() == 'setkey numpad+ up', 'the menu closed while held: let go')
+key(0x0D, false); check(cmds() == '', '... and nothing when the key comes up')
+
+-- typing in the chat line: + is a letter
+set_menu('inline'); info.chat_open = true; frame()
+key(0x0D, true); key(0x0D, false); check(cmds() == '', 'typing: nothing')
+info.chat_open = false
+
+-- the creator: 5 changes the view; on its name screen only +
+set_menu('chmkface'); frame()
+key(0x06, true); check(cmds() == 'setkey numpad5 down', 'creator: 5 down')
+key(0x06, false); check(cmds() == 'setkey numpad5 up', 'creator: 5 up')
+set_menu('chmkname'); info.chat_open = true; frame()
+key(0x06, true); key(0x06, false); check(cmds() == '', 'its name screen: no 5')
+key(0x0D, true); key(0x0D, false); check(cmds() == 'setkey numpad+ down|setkey numpad+ up', 'its name screen: + though it types')
+info.chat_open = false
+
+-- the commands
+set_menu('inventor'); frame()
+events['addon command']('off'); check(last_said():find('Off', 1, true) and saved == 1, '//xk off: said and kept')
+key(0x0D, true); key(0x0D, false); check(cmds() == '', 'off: nothing')
+events['addon command']('on'); check(last_said():find('On:', 1, true) and saved == 2, '//xk on')
+key(0x0D, true); check(cmds() == 'setkey numpad+ down', 'on again: held')
+events['addon command']('off'); frame(); check(cmds() == 'setkey numpad+ up', 'off while held: let go')
+key(0x0D, false); events['addon command']('on')
+said = {}; events['addon command']()
+check(last_said():find('On:', 1, true) and last_said():find('//xk on | off | status | report', 1, true), '//xk: what it does, its commands: ' .. last_said())
+check(not last_said():find('update', 1, true), '... no update check on Windower')
+said = {}; events['addon command']('status')
+check(#said == 4 and said[2]:find('menu "inventor"', 1, true) and said[1]:find('key 0x0D', 1, true), '//xk status: ' .. table.concat(said, ' / '))
+check(said[1]:find('presses 5', 1, true), '... the presses counted (5 so far): ' .. said[1])
+events['addon command']('nonsense'); check(last_said():find('"nonsense" is not one of its commands', 1, true), 'a mistyped command is refused')
+events['addon command']('report')
+local f = io.open(addon_path .. 'data/report.txt'); local rep = f and f:read('*a') or ''; if f then f:close() end
+check(rep:find('xikeys ' .. _addon.version .. ' on Windower 4', 1, true) and rep:find('DLL: xikeys', 1, true) and rep:find('the game\'s menu: found', 1, true), '//xk report writes data\\report.txt')
+check(last_said():find('report.txt', 1, true), '... and says where')
+
+-- unload while held: let go
+key(0x0D, true); cmds(); events['unload'](); check(cmds() == 'setkey numpad+ up', 'unloaded while held: let go')
+
+-- the settings kept: loaded again, off
+events['addon command']('off'); load_addon(); set_menu('inventor'); frame()
+key(0x0D, true); key(0x0D, false); check(cmds() == '', 'off is remembered')
+events['addon command']('on')
+
+-- a layout whose + is Shift and 1 (Swiss)
+layout = { vk = 0x0131, sc = 0x02 }; load_addon(); set_menu('inventor'); frame()
+key(0x02, true); check(cmds() == '', 'Swiss: 1 alone is a 1')
+key(0x2A, true); check(cmds() == 'setkey numpad+ down', '... with Shift, +')
+key(0x2A, false); check(cmds() == 'setkey numpad+ up', '... Shift let go: + too')
+key(0x02, false)
+layout = { vk = 0x1BB, sc = 0x0D }
+
+-- the game's menus not found (the game updated): nothing counts
+local old = mem[MENU_AT]; mem[MENU_AT] = nil
+load_addon(); frame(); key(0x0D, true); key(0x0D, false); check(cmds() == '', 'a menu chain that cannot be read: nothing')
+mem[MENU_AT] = old
+
+-- no DLL: said once, the keys the game's, commands still answer
+dll_present = false; load_addon(); set_menu('inventor'); frame()
+check(said[1] and said[1]:find('DLL could not be loaded', 1, true), 'no DLL: said on load: ' .. tostring(said[1]))
+key(0x0D, true); key(0x0D, false); check(cmds() == '', 'no DLL: nothing pressed')
+events['addon command'](); check(last_said():find('could not find the game\'s menus', 1, true), 'no DLL: //xk says the menus are not found')
+dll_present = true
+
+os.execute(('rm -rf %s'):format(addon_path))
+io.write(('test_windower.lua: %d checks, %d failed\n'):format(n, fails))
+os.exit(fails == 0 and 0 or 1)

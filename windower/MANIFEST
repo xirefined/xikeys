@@ -1,0 +1,6 @@
+windower/xikeys/xikeys.lua
+windower/xikeys/xk_host_windower.lua
+windower/xikeys/xk_cdef.lua
+addon/xikeys/xk_app.lua
+addon/xikeys/xikeys_core.lua
+build/xikeys-{ver}-windower.dll

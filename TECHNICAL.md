@@ -8,10 +8,15 @@ The game reads the keyboard's state through DirectInput: 256 bytes, one a key, t
 hands that state to addons as the game asks for it (`key_state`). While the top row's + or 5 is down, and counts (below),
 xikeys sets the keypad's + (0x4E) or 5 (0x4C) down in it too. The key pressed is left as it is.
 
+Windower 4 hands addons no such state, only the keys as events (`keyboard`, by DirectInput's numbers). There xikeys
+keeps the keys it follows from those events, and holds the keypad's key down with Windower's own `setkey numpad+ down`
+(`numpad5`) while the same rule says it counts, and `up` as soon as it no longer does: the key let go, the menu closed, a
+line typed, `//xk off`, the addon unloaded. The rule is the same function on both (`core.wanted`).
+
 What counts (`xikeys_core.lua`, tested without the game) follows two things, looked at each frame:
 
 - the menu the game has open, by its name in memory (`menu    inventor`), found with the pattern other addons use
-- whether a line is being typed (`IsInputOpen`: 17 in chat, 33 on the creator's name screen)
+- whether a line is being typed (Ashita: `IsInputOpen`, 17 in chat, 33 on the creator's name screen; Windower: `get_info().chat_open`)
 
 | Menu | Typing | + | 5 |
 |---|---|---|---|
@@ -28,15 +33,48 @@ number), once as it loads; the US layout's if that fails.
 
 If the pattern is not found (the game updated), nothing counts and the keys are the game's.
 
+## The files
+
+| File | Loader | What |
+|---|---|---|
+| `addon/xikeys/xikeys_core.lua` | both | what counts where, the keyboard's + (no game in it: tested) |
+| `addon/xikeys/xk_app.lua` | both | the menu read from memory, each frame's look, the presses, the commands, the report's lines |
+| `addon/xikeys/xikeys.lua`, `xk_host_ashita.lua` | Ashita | its events and settings; memory through `ashita.memory`, the layout through ffi |
+| `windower/xikeys/xikeys.lua`, `xk_host_windower.lua` | Windower | its events, `config` settings (`data\settings.xml`), `setkey` |
+| `windower/xikeys/xk_cdef.lua`, `dll/` | Windower | the DLL and its exports' declarations |
+
+The shared files are plain Lua 5.1 (Windower's Lua has no ffi and no LuaJIT): `tests/lua51_check.lua` reads every file
+`windower/MANIFEST` lists for what only LuaJIT takes.
+
+Windower's Lua cannot read the game's memory, so on Windower a small DLL does (`dll/xikeys.c`: the pattern search, a
+read, and Windows' `VkKeyScan` and `MapVirtualKey`). It is a Lua C module (`dll/windower/lua_module.c`, ximap's module)
+linked against Windower's `LuaCore.dll` through an import library made from `dll/windower/luacore.def` at build time
+(nothing of Windower's is in the repository), loaded with `package.loadlib`. Its one caller binds each export from its
+declaration in `xk_cdef.lua`. Ashita's build has no DLL.
+
 ## Build and install from source
 
 ```
 .\tools\install.ps1 [-Ashita <ashita folder>]
+.\tools\install.ps1 -Windower <Windower folder>      (Windower only; add -Ashita for both)
 ```
 
 Checks the Lua (LuaJIT, in WSL), runs the tests and copies it to `addons\xikeys`. The Ashita folder defaults to
 `XIKEYS_ASHITA`, from the environment or from `local.env` beside the README (not committed), one line:
-`XIKEYS_ASHITA=<folder>`.
+`XIKEYS_ASHITA=<folder>`. For Windower it first builds the DLL in WSL with MinGW (`dll/build.sh`, into `build\`), runs
+it through Windower's own Lua outside the game (`build\test_wmodule.exe` with `tests\test_wmodule.lua`, when the folder
+has `plugins\LuaCore.dll`), then copies the files `windower\MANIFEST` lists. A DLL of the same version that is already
+there is left alone (Windower keeps a loaded one open).
+
+| Test | What |
+|---|---|
+| `tests/test_core.lua` | what counts where, the keyboard's + |
+| `tests/test_addon.lua` | Ashita's entry on a stand-in Ashita: the keyboard's state, typing, the commands |
+| `tests/test_windower.lua` | Windower's entry on a stand-in Windower and DLL: `setkey` pressed and let go, every command, the settings, no DLL |
+| `tests/lua51_check.lua` | Windower's files: plain Lua 5.1 |
+| `tests/test_wmodule.lua` | the DLL in Windower's own Lua (Windows, with Windower) |
+
+`bash tests/run.sh` runs all but the last.
 
 ## Release
 
@@ -44,5 +82,7 @@ Checks the Lua (LuaJIT, in WSL), runs the tests and copies it to `addons\xikeys`
 bash tools/release.sh
 ```
 
-Packs `build/release/xikeys-<version>.zip` (`addons/xikeys/`: the addon, `LICENSE`, the README), the file to attach to a
-GitHub release tagged `v<version>`.
+Runs the tests, builds the DLL and packs two zips in `build/release/`, the files to attach to a GitHub release tagged
+`v<version>`: `xikeys-<version>.zip` (Ashita's: `addons/xikeys/`, the addon, `LICENSE`, the documents) and
+`xikeys-<version>-windower.zip` (Windower's: the files `windower/MANIFEST` lists, its DLL among them, and the same
+documents). The two entries' versions must be the same.

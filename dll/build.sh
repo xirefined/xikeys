@@ -1,0 +1,14 @@
+#!/bin/bash
+# Builds Windower 4's DLL, build/xikeys-<version>-windower.dll (32-bit, for FFXI): dll/xikeys.c as a Lua C module
+# (windower/lua_module.c) calling Lua through Windower's LuaCore.dll, by an import library made from windower/luacore.def;
+# and build/test_wmodule.exe, which runs it in Windower's own Lua outside the game. Ashita's build has no DLL.
+# Run in WSL (MinGW): ./build.sh [<version>] (by default addon/xikeys/xikeys.lua's)
+set -e
+here="$(cd "$(dirname "$0")" && pwd)"
+v="${1:-$(sed -n "s/^addon.version *= *'\([^']*\)'.*/\1/p" "$here/../addon/xikeys/xikeys.lua")}"
+[ -n "$v" ] || { echo "no version"; exit 1; }
+mkdir -p "$here/../build"
+i686-w64-mingw32-dlltool -d "$here/windower/luacore.def" -l "$here/../build/libluacore.a" -D LuaCore.dll
+i686-w64-mingw32-gcc -O2 -Wall -shared -static-libgcc -s -o "$here/../build/xikeys-$v-windower.dll" "$here/windower/lua_module.c" "$here/../build/libluacore.a" -Wl,--kill-at
+i686-w64-mingw32-gcc -O1 -Wall -o "$here/../build/test_wmodule.exe" "$here/../tests/test_wmodule.c"
+echo "built build/xikeys-$v-windower.dll and build/test_wmodule.exe"

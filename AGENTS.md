@@ -4,13 +4,15 @@ The guide for people is [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What it is
 
-An [Ashita v4](https://www.ashitaxi.com/) addon: the top row's + and 5 count as the numeric keypad's where the game asks for those. Lua only: no DLL, nothing built. **No game file is changed.** Details:
+An addon for [Ashita v4](https://www.ashitaxi.com/) and [Windower 4](https://www.windower.net/): the top row's + and 5 count as the numeric keypad's where the game asks for those. Ashita's build is Lua only; Windower's has a small DLL (it cannot read the game's memory otherwise). **No game file is changed.** Details:
 [TECHNICAL.md](TECHNICAL.md). One of a suite of six that work alone or together: xihdui, ximap, xirange, xiperf, imguiscale, xikeys.
 
 | Folder | Contents |
 |---|---|
-| `addon/xikeys/` | Lua (LuaJIT): `xikeys.lua`, and `xikeys_core.lua`, what counts where (no game in it: tested) |
-| `tests/`, `tools/` | the tests, installing, the release zip |
+| `addon/xikeys/` | `xikeys_core.lua` (what counts where) and `xk_app.lua` (the rest of the logic): plain Lua 5.1, shared by both loaders; Ashita's entry `xikeys.lua` and its host `xk_host_ashita.lua` |
+| `windower/` | Windower's entry `xikeys/xikeys.lua`, its host `xk_host_windower.lua`, the DLL's declarations `xk_cdef.lua`; `MANIFEST`, the files Windower gets |
+| `dll/` | Windower's DLL: `xikeys.c`, `windower/lua_module.c` (the suite's generic Lua C module, as ximap's), `build.sh` (WSL, MinGW) |
+| `tests/`, `tools/` | the tests, installing, the release zips |
 | `xireport.lua`, `xiupdate.lua`, `tests/test_xireport.lua` | shared by the six, the same file in each: change them in xihdui, then run `python tools/suite.py sync` there |
 
 ## Making a change
@@ -26,11 +28,14 @@ An [Ashita v4](https://www.ashitaxi.com/) addon: the top row's + and 5 count as 
 |---|---|---|
 | Lua tests | `bash tests/run.sh` (needs luajit; WSL on Windows) | anyone |
 | A syntax check, then copies the addon to Ashita | `tools\install.ps1` | anyone with Ashita |
+| Builds the DLL, runs it in Windower's own Lua, copies the addon to Windower | `tools\install.ps1 -Windower <folder>` | anyone with Windower and WSL (MinGW) |
 
 GitHub runs the checks marked anyone, and refuses game files and built files. Installing: `tools\install.ps1`.
 
 ## Rules specific to xikeys
 
+- What both builds do is in the shared files; an entry or host holds only what its loader alone can do. The shared files
+  and Windower's are plain Lua 5.1 (`tests/lua51_check.lua`): no ffi, no `bit`, nothing of Ashita's.
 - One press of the player's is one press of the key the game listens for: never a press of its own, never a repeat.
 - A key only ever counts as another where the game has a menu open that asks for it; never while a line is typed, but for the
   creator's name screen (TECHNICAL.md has the table). A new place: look up its menu's name in game, add it to the tests.
