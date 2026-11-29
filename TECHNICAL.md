@@ -52,6 +52,15 @@ linked against Windower's `LuaCore.dll` through an import library made from `dll
 (nothing of Windower's is in the repository), loaded with `package.loadlib`. Its one caller binds each export from its
 declaration in `xk_cdef.lua`. Ashita's build has no DLL.
 
+## Checked in game
+
+On the test server, 2026-11-29 (1.1.0). Ashita: the top row's = in the item list opens its Sort options (`itmsort2`);
+with `/xk off` it does nothing. Windower: its DLL loads and reads the menus' names (`menuwind`, `inventor`); the
+top row's = pressed on the keyboard in the item list opens Sort, and the keypad's + is let go after. Windower's
+`keyboard` event does not hear keys pressed with `setkey` itself (a test cannot press = that way); `setkey numpad+`
+opens Sort as the keypad's does. Not checked on Windower in game: the creator's 5 and name screen, a layout whose +
+needs Shift (the stand-in test covers them).
+
 ## Build and install from source
 
 ```
