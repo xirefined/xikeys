@@ -27,10 +27,29 @@ end
 -- down for those that count as them. plus_key: the top row's + on this keyboard; shifted: its + is a digit's key with Shift
 -- (Swiss, Hungarian...): the digit alone does not count. Returns whether anything was set.
 function core.apply(st, plus_key, plus, five, shifted)
-    local did = false;
-    if (plus and st[plus_key] >= 0x80 and (not shifted or st[core.LSHIFT] >= 0x80 or st[core.RSHIFT] >= 0x80)) then st[core.PAD_PLUS] = 0x80; did = true; end
-    if (five and st[core.TOP_5] >= 0x80) then st[core.PAD_5] = 0x80; did = true; end
-    return did;
+    local p, f = core.wanted(st, plus_key, plus, five, shifted);
+    if (p) then st[core.PAD_PLUS] = 0x80; end
+    if (f) then st[core.PAD_5] = 0x80; end
+    return p or f;
+end
+
+-- Which of the keypad's keys should be down: plus, five (true or false), from the same state (any table by DirectInput's
+-- numbers, 0x80 or more while down; a key not in it is up). core.apply's rule; Windower's build, which hears keys as
+-- events, keeps such a table and presses the keypad's keys as these change.
+function core.wanted(st, plus_key, plus, five, shifted)
+    local function down(k) return (st[k] or 0) >= 0x80; end
+    return (plus and down(plus_key) and (not shifted or down(core.LSHIFT) or down(core.RSHIFT))) == true,
+           (five and down(core.TOP_5)) == true;
+end
+
+-- The top row's + on this keyboard's layout, from what Windows says of '+': vk, VkKeyScan's answer (the key in its low
+-- byte, Shift as 1 in its high byte; -1 none), and sc, MapVirtualKey's scan code for that key (DirectInput's number).
+-- Returns the key, and whether it is a digit's key whose + needs Shift; the US layout's (=) when Windows has no answer.
+function core.plus_from(vk, sc)
+    vk, sc = tonumber(vk) or -1, tonumber(sc) or 0;
+    if (vk < 0 or sc <= 0 or sc >= 0x80 or sc == core.PAD_PLUS) then return core.US_PLUS, false; end
+    local shift = math.floor(vk / 256) % 2 == 1;
+    return sc, shift and sc >= 0x02 and sc <= 0x0B;
 end
 
 return core;

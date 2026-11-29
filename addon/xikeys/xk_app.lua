@@ -1,0 +1,107 @@
+--[[
+* xk_app - xikeys for either loader: what the game shows, what counts, the commands and the report's lines. The loader's
+* entry (Ashita's xikeys.lua, Windower's windower/xikeys/xikeys.lua) hands it a host with what only that loader can do:
+*   host.find(pat, off)        the address of pat in FFXiMain.dll (hex, ?? any), plus off; 0 none
+*   host.u32(addr), host.str(addr, n)   the game's memory (0 or '' where it cannot be read)
+*   host.typing()              a line of text is being typed
+*   host.vk_scan(ch), host.map_vk(code)  Windows' VkKeyScan and MapVirtualKey (the keyboard's layout); nil: unknown
+*   host.say(msg), host.save()  a line in the chat; the settings kept
+*   host.prefix                '/xk' or '//xk' (for the commands it names)
+* and the settings (s.on). Plain Lua 5.1: no ffi, no bit library, nothing of either loader's.
+--]]
+
+local core = require('xikeys_core');
+
+local app = {};
+
+-- The menu the game has open: the pattern other addons use (minimapcontrol, ximap); its name 0x46 into the window object
+app.MENU_PATTERN, app.MENU_OFF = '8B480C85C974??8B510885D274??3B05', 16;
+
+function app.new(host, s)
+    local A = { s = s, st = { menu = '', typing = false, plus = false, five = false, plus_key = core.US_PLUS,
+                              shifted = false, presses = 0, down = false, failed = nil } };
+    local st = A.st;
+    local menu_at = nil;
+
+    -- (once, as it loads: the + key of this keyboard's layout, and where the game keeps its menus)
+    function A.start()
+        local ok, k, sh = pcall(function ()
+            local vk = host.vk_scan(0x2B);                    -- '+'
+            if (vk == nil or vk < 0) then return core.plus_from(-1, 0); end
+            return core.plus_from(vk, host.map_vk(vk % 256));
+        end);
+        if (ok) then st.plus_key, st.shifted = k, sh; else st.plus_key, st.shifted, st.failed = core.US_PLUS, false, tostring(k); end
+        local ok2, at = pcall(host.find, app.MENU_PATTERN, app.MENU_OFF);
+        menu_at = ok2 and at or 0;
+        if (not ok2) then st.failed = tostring(at); end
+    end
+    function A.menu_found() return menu_at ~= nil and menu_at ~= 0; end
+
+    function A.menu_name()
+        if (not A.menu_found()) then return ''; end
+        local p = host.u32(menu_at);
+        local v = p ~= 0 and host.u32(p) or 0;
+        local head = v ~= 0 and host.u32(v + 4) or 0;
+        if (head == 0) then return ''; end
+        return core.menu(host.str(head + 0x46, 16));
+    end
+
+    -- Each frame: what the game shows (a failure leaves the keys as the game has them)
+    function A.look()
+        local ok, why = pcall(function ()
+            st.menu = A.menu_name();
+            st.typing = host.typing() == true;
+            st.plus, st.five = core.active(st.menu, st.typing);
+        end);
+        if (not ok) then st.plus, st.five, st.failed = false, false, tostring(why); end
+        return A.on();
+    end
+    -- whether anything can count now (on, and a menu where + or 5 does)
+    function A.on() return A.s.on == true and (st.plus or st.five); end
+
+    -- the keypad's keys wanted down, from the keyboard's state (core.wanted); a press of one counted
+    function A.wanted(keys)
+        if (not A.on()) then st.down = false; return false, false; end
+        local p, f = core.wanted(keys, st.plus_key, st.plus, st.five, st.shifted);
+        A.counted(p or f);
+        return p, f;
+    end
+    function A.counted(did)
+        if (did and not st.down) then st.presses = st.presses + 1; end
+        st.down = did;
+    end
+
+    function A.report_lines()
+        return { ('%s; + is key 0x%02X%s; presses %d'):format(A.s.on and 'on' or 'off', st.plus_key, st.shifted and ' with Shift' or '', st.presses),
+                 ('menu "%s"%s; +: %s, 5: %s'):format(st.menu, st.typing and ', typing' or '', tostring(st.plus), tostring(st.five)),
+                 A.menu_found() and 'the game\'s menu: found' or 'the game\'s menu: NOT FOUND (this version of the game)',
+                 st.failed and ('failed: ' .. st.failed) or 'no errors' };
+    end
+
+    local P = host.prefix or '/xk';
+    -- the commands both loaders take: true when it was one (the entry handles report, and update on Ashita)
+    function A.command(a)
+        if (a == 'on' or a == 'off') then
+            A.s.on = a == 'on';
+            host.save();
+            host.say(a == 'on' and 'On: the top row\'s + and 5 count as the numeric keypad\'s where the game asks for them.' or 'Off: the keys are as the game has them.');
+            return true;
+        end
+        if (a == 'status') then
+            for _, l in ipairs(A.report_lines()) do host.say(l); end
+            return true;
+        end
+        if (a == '') then
+            if (not A.menu_found()) then host.say('It could not find the game\'s menus (the game may have been updated): the keys are as the game has them.'); return true; end
+            host.say(('%s: the top row\'s + works in menus (and makes up a name in the character creator), 5 changes the creator\'s view. Commands: %s'):format(A.s.on and 'On' or 'Off', A.commands()));
+            return true;
+        end
+        return false;
+    end
+    function A.commands() return P .. ' on | off | status | report' .. (host.update and ' | update [on|off|now]' or ''); end
+    function A.unknown(a) host.say(('"%s" is not one of its commands: %s'):format(a, A.commands())); end
+
+    return A;
+end
+
+return app;

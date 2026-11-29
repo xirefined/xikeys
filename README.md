@@ -22,9 +22,11 @@ both, which is why the menu opens.) xikeys makes the top row's keys count there.
 
 ## Requirements
 
-- [Ashita v4](https://www.ashitaxi.com/)
+- [Ashita v4](https://www.ashitaxi.com/) or [Windower 4](https://www.windower.net/)
 
 ## Install
+
+### Ashita
 
 1. Download `xikeys-<version>.zip` from [Releases](https://github.com/petreman/xikeys/releases) (not the green Code
    button).
@@ -32,13 +34,19 @@ both, which is why the menu opens.) xikeys makes the top row's keys count there.
    `HorizonXI\Game`). It lands in `addons\xikeys`.
 3. In game: `/addon load xikeys`. To load it every time, add that line to your Ashita script.
 
+### Windower
+
+1. Download `xikeys-<version>-windower.zip` from [Releases](https://github.com/petreman/xikeys/releases).
+2. Extract it into your Windower folder: the one with `Windower.exe` and `addons` in it. It lands in `addons\xikeys`.
+3. In game: `//lua load xikeys`. To load it every time, add `lua load xikeys` to `Windower\scripts\init.txt`.
+
 ## Update
 
-Extract the new zip over your `addons\xikeys` folder, then `/addon reload xikeys`. Your settings are kept (in
-`ashita\config\addons\xikeys`).
+Extract the new zip over your `addons\xikeys` folder, then `/addon reload xikeys` (on Windower `//lua reload xikeys`).
+Your settings are kept (in `ashita\config\addons\xikeys`; on Windower in `addons\xikeys\data\settings.xml`).
 
 xikeys tells you in the chat when a newer release is out (it checks GitHub at most once a day and only reads the version
-number; nothing is downloaded). `/xk update off` turns the check off.
+number; nothing is downloaded). `/xk update off` turns the check off. (Not on Windower: there is no update check.)
 
 ## Use
 
@@ -46,8 +54,14 @@ number; nothing is downloaded). `/xk update off` turns the check off.
 |---|---|
 | `/xk` | Shows what it is doing (`/xikeys` too) |
 | `/xk on` / `off` | On or off, remembered |
+| `/xk status` | What it sees: the menu open, the + key, the presses counted |
 | `/xk report` | Copies a bug report to the clipboard |
 | `/xk update [on \| off \| now]` | The check for a newer xikeys on GitHub (once a day; it only tells you) |
+
+### On Windower
+
+Type `//xk` in place of `/xk`. On and off is its one setting, and both are commands (`//xk on`, `//xk off`). There is
+no update check, and `//xk report` saves the bug report to `addons\xikeys\data\report.txt` (attach it to the issue).
 
 ## Troubleshooting
 
@@ -61,7 +75,8 @@ number; nothing is downloaded). `/xk update off` turns the check off.
 
 ## Uninstall
 
-`/addon unload xikeys`, delete `addons\xikeys`, and remove the line from your Ashita script.
+`/addon unload xikeys` (`//lua unload xikeys`), delete `addons\xikeys`, and remove the line from your Ashita script
+(`Windower\scripts\init.txt`).
 
 ## Notes
 

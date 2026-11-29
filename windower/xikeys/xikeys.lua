@@ -1,0 +1,89 @@
+--[[
+* xikeys for Windower 4 - the game's + and 5 shortcuts on a keyboard without a numeric keypad. The game's hints say "+",
+* and the top row's works in none of them: it takes the keypad's only. With xikeys the top row's + (=) and 5 count as the
+* keypad's where a hint asks for them. The same addon as on Ashita (xk_app.lua, xikeys_core.lua); this file is
+* Windower's: its events, commands and settings file. Windower has no settings window: every setting is a command.
+*
+*   //xk                 what it is doing
+*   //xk on | off        on or off (remembered, in data\settings.xml)
+*   //xk status          what it sees: the menu, the + key, the presses
+*   //xk report          what a bug report needs (no names), in data\report.txt
+*
+* One press of yours is one press of the key the game listens for: while the top row's key is down where it counts,
+* the keypad's is held down too (Windower's setkey), and let go with it. Nothing is pressed for you. See TECHNICAL.md.
+* Files beside it: xk_app.lua, xikeys_core.lua (the same as Ashita's), xk_host_windower.lua and xk_cdef.lua (the game,
+* through Windower and the DLL), xikeys-<version>-windower.dll.
+--]]
+
+_addon.name     = 'xikeys';
+_addon.author   = 'petreman';
+_addon.version  = '1.1.0';
+_addon.commands = { 'xikeys', 'xk' };
+
+-- (the files beside this one first: xk_app.lua and the rest)
+package.path = windower.addon_path .. '?.lua;' .. package.path;
+
+local config = require('config');
+local xapp   = require('xk_app');
+local host   = require('xk_host_windower');
+
+local s = config.load({ on = true });
+local function say(m) windower.add_to_chat(207, '[xikeys] ' .. m); end
+host.say, host.save = say, function () config.save(s); end;
+local A = xapp.new(host, s);
+config.register(s, function () A.s = s; end);     -- (another character's settings: read again by Windower's config)
+
+-- The keyboard as Windower hears it (DirectInput's numbers): the keys xikeys follows, 0x80 while down; and the keypad's
+-- keys it holds down now
+local keys, held = {}, { plus = false, five = false };
+
+-- the keypad's keys held as they should be now: pressed when the top row's is (where it counts), let go with it, or as
+-- soon as it stops counting (a menu closed, a line typed)
+local function sync()
+    local p, f = A.wanted(keys);
+    for k, want in pairs({ plus = p, five = f }) do
+        if (held[k] ~= want) then held[k] = want; host.press(host.PAD[k], want); end
+    end
+end
+local function let_go() for k in pairs(held) do if (held[k]) then held[k] = false; host.press(host.PAD[k], false); end end end
+
+windower.register_event('load', function ()
+    if (not host.open(windower.addon_path, _addon.version)) then
+        say(('Its DLL could not be loaded (%s): the keys are as the game has them.'):format(host.why));
+    end
+    A.start();
+end);
+
+windower.register_event('unload', let_go);
+
+windower.register_event('keyboard', function (dik, down)
+    keys[dik] = down and 0x80 or 0;
+    local ok, e = pcall(sync);
+    if (not ok) then A.st.failed = tostring(e); let_go(); end
+    return false;                                 -- (the key itself is the game's, as it was)
+end);
+
+-- Each frame: what the game shows; the keypad's keys follow it
+windower.register_event('prerender', function ()
+    A.look();
+    local ok, e = pcall(sync);
+    if (not ok) then A.st.failed = tostring(e); let_go(); end
+end);
+
+windower.register_event('addon command', function (...)
+    local args = { ... };
+    local a = (args[1] or ''):lower();
+    if (a == 'help') then a = ''; end
+    if (a == 'report') then
+        local f = io.open(windower.addon_path .. 'data/report.txt', 'w');
+        if (f == nil) then say('Could not write data\\report.txt.'); return; end
+        f:write(('xikeys %s on Windower 4\n'):format(_addon.version));
+        f:write(host.why and ('DLL: ' .. host.why) or ('DLL: xikeys-' .. _addon.version .. '-windower.dll loaded'), '\n');
+        for _, l in ipairs(A.report_lines()) do f:write(l, '\n'); end
+        f:write(('held: numpad+ %s, numpad5 %s\n'):format(tostring(held.plus), tostring(held.five)));
+        f:close();
+        say('What a bug report needs is in Windower\\addons\\xikeys\\data\\report.txt (no names in it). Attach it to the issue.');
+        return;
+    end
+    if (not A.command(a)) then A.unknown(a); end
+end);
