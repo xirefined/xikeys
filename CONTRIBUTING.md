@@ -25,6 +25,21 @@ form there too.
 - A pull request says what it fixes or does better, how it was checked, and the lines for the changelog. AI-written code is accepted if it is stated
   and has been run.
 
+## Releases
+
+Changes land on main one at a time, each tested; players get them in releases, made now and then by the maintainer.
+
+- **A release** is three numbers (1.2.0). **A build** between releases is the last release and a fourth number
+  (1.2.0.1, 1.2.0.2): each change on main raises it with `python tools/version.py next`, so every build's Windower DLL
+  has its own name (a running game keeps a DLL of the same name loaded). They sort as numbers, and the update check
+  compares them the same way: 1.2.0 < 1.2.0.2 < 1.2.1.
+- **The changelog:** each change adds its lines at the end of `## Unreleased`, at the top of CHANGELOG.md, written for
+  players. Lines only contributors care about start `- For contributors:`.
+- **Making one:** `tools/release.sh release` (the next patch; `--minor`, `--major`, `--version X`) renames
+  `## Unreleased` to the version and date, sets the version in both loaders' entries, runs every check, commits
+  `X: release` and tags `vX`. `tools/release.sh` then packs the two zips; it refuses a build, or lines left under
+  `## Unreleased`. Publishing is the maintainer's.
+
 ## Licence
 
 Code you contribute is MIT, as the project.

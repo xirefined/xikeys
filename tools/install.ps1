@@ -63,5 +63,9 @@ if ($Windower -ne '') {
         if ($p -like '*.dll' -and (Test-Path $to) -and (Get-FileHash $to).Hash -eq (Get-FileHash (Join-Path $root $p)).Hash) { continue }
         Copy-Item (Join-Path $root $p) $to -Force
     }
+    # (other versions' DLLs: one Windower still has loaded cannot be deleted, and is the next install's to delete)
+    foreach ($old in Get-ChildItem $dest -Filter 'xikeys-*-windower.dll') {
+        if ($old.Name -ne "xikeys-$version-windower.dll") { try { Remove-Item $old.FullName -Force -ErrorAction Stop } catch {} }
+    }
     "xikeys $version (Windower) installed in $dest"
 }

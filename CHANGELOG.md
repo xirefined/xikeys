@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- The update check and `/xk report` point at the suite's new home on GitHub, github.com/xirefined/xikeys.
+- `/xk report` lists only the suite's current DLL names.
+- On Windower, the game's menu is found only where the pattern for it is in the game's code exactly once: after a game
+  update that leaves it unclear, the keys stay as the game has them instead of reading the wrong place.
+- For contributors: Windower's DLL uses the suite's shared search (`dll/xi_find.h`, from xihdui); GitHub's checks build
+  it with MinGW, and warnings are errors there and in `dll/build.sh`.
+- For contributors: releases are their own step (`tools/release.sh release`); between them the version has a fourth
+  number, raised by each change (`python tools/version.py next`). See CONTRIBUTING.md.
+- For contributors: the README follows the suite's layout, with the shared load block.
+
 ## 1.1.0 (2026-11-29)
 
 - A Windower 4 build (`xikeys-<version>-windower.zip`, `//xk`): the same keys in the same places. Windower's Lua cannot read
