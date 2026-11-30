@@ -15,6 +15,7 @@
 #         xikeys-<version>-windower.zip  Windower 4's: addons/xikeys/ the files windower/MANIFEST lists (its DLL among them)
 #       each with LICENSE, README.md, TECHNICAL.md, CHANGELOG.md. Extracted into an Ashita v4 folder or a Windower
 #       folder, each lands in addons\xikeys.
+#       On GitHub (.github/workflows/release.yml, XIREFINED_CI=1) it runs the same: nothing in it needs the game.
 #   tools/release.sh check
 #       Only the checks: the Lua's syntax, the tests, Windower's DLL built (dll/build.sh: MinGW, warnings are errors).
 set -e
@@ -58,13 +59,14 @@ release)
     exit 0 ;;
 "") ;;
 *)
-    sed -n '2,22p' "$0"; exit 1 ;;
+    sed -n '2,23p' "$0"; exit 1 ;;
 esac
 
 why="$(ver packable)" || { echo "not packed: $why"; exit 1; }
 v="$(ver current)"
 checks || exit 1
 mkdir -p "$root/build/release"
+rm -f "$root"/build/release/*.zip     # (only this version's zips there: GitHub's release workflow attaches them all)
 "$py" - "$root" "$v" <<'EOF'
 import sys, zipfile
 root, ver = sys.argv[1:]
