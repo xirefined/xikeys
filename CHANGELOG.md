@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (2026-11-29)
 
 - The update check and `/xk report` point at the suite's new home on GitHub, github.com/xirefined/xikeys.
 - `/xk report` lists only the suite's current DLL names.

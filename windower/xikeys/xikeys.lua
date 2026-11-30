@@ -17,7 +17,7 @@
 
 _addon.name     = 'xikeys';
 _addon.author   = 'petreman';
-_addon.version  = '1.1.0.2';
+_addon.version  = '1.2.0';
 _addon.commands = { 'xikeys', 'xk' };
 
 -- (the files beside this one first: xk_app.lua and the rest)

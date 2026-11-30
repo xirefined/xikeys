@@ -16,7 +16,7 @@
 
 addon.name      = 'xikeys';
 addon.author    = 'petreman';
-addon.version   = '1.1.0.2';
+addon.version   = '1.2.0';
 addon.desc      = 'The game\'s + and 5 shortcuts on keyboards without a numeric keypad.';
 addon.link      = 'https://github.com/xirefined/xikeys';
 
