@@ -63,12 +63,25 @@ declaration in `xk_cdef.lua`. Ashita's build has no DLL.
 
 ## Checked in game
 
-On the test server, 2026-11-29 (1.1.0). Ashita: the top row's = in the item list opens its Sort options (`itmsort2`);
-with `/xk off` it does nothing. Windower: its DLL loads and reads the menus' names (`menuwind`, `inventor`); the
-top row's = pressed on the keyboard in the item list opens Sort, and the keypad's + is let go after. Windower's
-`keyboard` event does not hear keys pressed with `setkey` itself (a test cannot press = that way); `setkey numpad+`
-opens Sort as the keypad's does. Not checked on Windower in game: the creator's 5 and name screen, a layout whose +
-needs Shift (the stand-in test covers them).
+On the test server, 2026-11-29 (1.1.0.2), with the whole suite loaded in the load block's order and other addons beside
+it.
+
+**Ashita**, driven by a test addon pressing keys:
+
+- In every menu of the Commands list (18), the top row's = does what the keypad's + does (Sort in Items, the item list
+  in Equipment, nothing in the others), and the top row's 5 changes nothing.
+- `/xk off`: = does nothing. Held 2.5 s: one press, Sort once. The chat line open: typing, nothing pressed.
+- Reloaded, unloaded and loaded, every other mod of the suite reloaded, all unloaded and loaded in either order: Sort
+  opens each time (and without xikeys it does not).
+- 20 minutes, 438 presses: Sort opened every time; xikeys's Lua memory stayed at 3.0 MB.
+- Frame time over 15 s, loaded and not: 149.2 and 149.4 fps, median 6.05 and 6.03 ms (the same, within noise).
+
+**Windower**: its DLL loads, the menus' names are read (`menuwind`, `inventor`, `prty1`, `link5`, `statcom2`), `//xk
+off` and `on` are kept in `data\settings.xml`, and reloads (its own, and the suite's others') leave it working with no
+errors and no key held. Windower's `keyboard` event does not hear keys pressed with `setkey`, so a test cannot press
+the top row's = there: that was checked by hand on 1.1.0 (= in the item list opens Sort, and the keypad's + is let go
+after). Not checked on Windower in game: the creator's 5 and name screen, typing, a layout whose + needs Shift, and a
+key-up lost to a focus change (the stand-in test covers them).
 
 ## Build and install from source
 
