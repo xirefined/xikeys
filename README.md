@@ -87,8 +87,8 @@ settings window: every setting is a command.
   /addon load xikeys
   ```
 
-  On Windower, add `lua load xiperf`, `lua load xiwide`, `lua load xirange`, `lua load ximap` and `lua load xikeys`
-  to `Windower\scripts\init.txt`. xihdui and imguiscale are Ashita only.
+  On Windower, add `lua load xihdui`, `lua load xiperf`, `lua load xiwide`, `lua load xirange`, `lua load ximap` and
+  `lua load xikeys` to `Windower\scripts\init.txt`, in that order. imguiscale is Ashita only.
 <!-- /xirefined:load -->
 
 xikeys only reads which menu is open and presses the keypad's key, so it does not get in the way of other addons. Like
