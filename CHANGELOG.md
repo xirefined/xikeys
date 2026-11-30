@@ -2,6 +2,9 @@
 
 ## 1.2.0 (2026-11-29)
 
+- On Windower, `//xk on` and `//xk off` are kept for all characters, and also when typed before you log in (on the
+  character list or in the character creator, where xikeys matters most): they were kept for the character alone, and
+  not at all before logging in.
 - The update check and `/xk report` point at the suite's new home on GitHub, github.com/xirefined/xikeys.
 - `/xk report` lists only the suite's current DLL names.
 - On Windower, the game's menu is found only where the pattern for it is in the game's code exactly once: after a game

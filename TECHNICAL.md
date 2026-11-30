@@ -77,7 +77,9 @@ it.
 - Frame time over 15 s, loaded and not: 149.2 and 149.4 fps, median 6.05 and 6.03 ms (the same, within noise).
 
 **Windower**: its DLL loads, the menus' names are read (`menuwind`, `inventor`, `prty1`, `link5`, `statcom2`), `//xk
-off` and `on` are kept in `data\settings.xml`, and reloads (its own, and the suite's others') leave it working with no
+off` and `on` are kept in `data\settings.xml` (for all characters: `config.save(s, 'all')`, since Windower's
+`config.save(s)` saves for the character logged in and nothing before you log in; checked on the character list too,
+2026-11-30), and reloads (its own, and the suite's others') leave it working with no
 errors and no key held. Windower's `keyboard` event does not hear keys pressed with `setkey`, so a test cannot press
 the top row's = there: that was checked by hand on 1.1.0 (= in the item list opens Sort, and the keypad's + is let go
 after). Not checked on Windower in game: the creator's 5 and name screen, typing, a layout whose + needs Shift, and a

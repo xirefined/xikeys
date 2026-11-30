@@ -57,16 +57,20 @@ package.loadlib = function (file, fn)
     return module
 end
 
--- Windower's config library: the defaults, kept in a table; saving counted
+-- Windower's config library: the defaults, kept in a table; saving counted. As Windower's own (libs\config.lua), a
+-- save for the character (no second argument) does nothing while no one is logged in; 'all' is saved any time.
 local saved, kept = 0, nil
+local info = { chat_open = false, logged_in = true }
 package.loaded.config = {
     load = function (d) local o = {} for k, v in pairs(kept or d) do o[k] = v end return o end,
-    save = function (s) saved = saved + 1; kept = { on = s.on } end,
+    save = function (s, char)
+        if (char ~= 'all' and not info.logged_in) then return end
+        saved = saved + 1; kept = { on = s.on, char = char }
+    end,
     register = function () end,
 }
 
 local events, said, sent = {}, {}, {}
-local info = { chat_open = false, logged_in = true }
 _addon = {}
 windower = {
     addon_path = addon_path,
@@ -138,11 +142,18 @@ info.chat_open = false
 -- the commands
 set_menu('inventor'); frame()
 events['addon command']('off'); check(last_said():find('Off', 1, true) and saved == 1, '//xk off: said and kept')
+check(kept and kept.char == 'all', '//xk off: kept for all characters')
 key(0x0D, true); key(0x0D, false); check(cmds() == '', 'off: nothing')
 events['addon command']('on'); check(last_said():find('On:', 1, true) and saved == 2, '//xk on')
 key(0x0D, true); check(cmds() == 'setkey numpad+ down', 'on again: held')
 events['addon command']('off'); frame(); check(cmds() == 'setkey numpad+ up', 'off while held: let go')
 key(0x0D, false); events['addon command']('on')
+-- on the character list (no one logged in): kept all the same (saved for the character alone, it was lost)
+info.logged_in = false
+local before = saved
+events['addon command']('off'); check(saved == before + 1 and kept.on == false and kept.char == 'all', '//xk off before logging in: kept')
+events['addon command']('on'); check(saved == before + 2 and kept.on == true, '//xk on before logging in: kept')
+info.logged_in = true
 said = {}; events['addon command']()
 check(last_said():find('On:', 1, true) and last_said():find('//xk on | off | status | report', 1, true), '//xk: what it does, its commands: ' .. last_said())
 check(not last_said():find('update', 1, true), '... no update check on Windower')

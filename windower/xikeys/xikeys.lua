@@ -29,7 +29,9 @@ local host   = require('xk_host_windower');
 
 local s = config.load({ on = true });
 local function say(m) windower.add_to_chat(207, '[xikeys] ' .. m); end
-host.say, host.save = say, function () config.save(s); end;
+-- (saved for all characters: config.save(s) alone saves for the character logged in, and nothing at all before you
+-- log in, so //xk off on the character list or in the creator, where xikeys matters most, was not kept)
+host.say, host.save = say, function () config.save(s, 'all'); end;
 local A = xapp.new(host, s);
 config.register(s, function () A.s = s; end);     -- (another character's settings: read again by Windower's config)
 

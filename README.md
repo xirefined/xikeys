@@ -67,8 +67,9 @@ On Windower, type `//xikeys` or `//xk` in place of `/xk`. `//xk report` saves th
 ## Settings
 
 On or off is the one setting (on by default), set with `/xk on` and `/xk off`. On Ashita it is kept for each
-character, in Ashita's `config\addons\xikeys`; on Windower also for each character (a character's own value, where it
-differs from the default), in `addons\xikeys\data\settings.xml`. There is no settings window: every setting is a command. (The update check's on or
+character, in Ashita's `config\addons\xikeys`; on Windower once for all characters, in
+`addons\xikeys\data\settings.xml`, and kept when set before you log in too (on the character list or in the
+character creator). There is no settings window: every setting is a command. (The update check's on or
 off, `/xk update on | off`, is kept beside it on Ashita.)
 
 ## Works with
