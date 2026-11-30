@@ -66,9 +66,10 @@ On Windower, type `//xikeys` or `//xk` in place of `/xk`. `//xk report` saves th
 
 ## Settings
 
-On or off is the one setting (on by default), set with `/xk on` and `/xk off`. On Ashita it is kept in
-Ashita's `config\addons\xikeys`, on Windower in `addons\xikeys\data\settings.xml`. There is no
-settings window: every setting is a command.
+On or off is the one setting (on by default), set with `/xk on` and `/xk off`. On Ashita it is kept for each
+character, in Ashita's `config\addons\xikeys`; on Windower once for all characters, in
+`addons\xikeys\data\settings.xml`. There is no settings window: every setting is a command. (The update check's on or
+off, `/xk update on | off`, is kept beside it on Ashita.)
 
 ## Works with
 
@@ -100,9 +101,12 @@ every addon that changes the game, it's outside Square Enix's terms of service. 
   has been updated and xikeys needs to be.
 - **The game drops a quick press now and then:** it does with the keypad's keys too.
 - **Change View on the creator's name screen:** the game does not change the view there, with any keyboard.
+- **Windower says its DLL could not be loaded:** the zip's `xikeys-<version>-windower.dll` must be in
+  `addons\xikeys` beside `xikeys.lua`, the one of the same version. Extract the whole zip again.
 - **A problem to report:** type `/xk report`, open a
   [new issue](https://github.com/xirefined/xikeys/issues/new/choose) and paste it (it's on the clipboard, and in
-  `addons\xikeys\report.txt`). It holds the versions, the menu open and the addons loaded, and no paths or names.
+  `addons\xikeys\report.txt`). It holds the versions, the menu open and the addons loaded, and no paths or names. On
+  Windower `//xk report` writes `addons\xikeys\data\report.txt`: attach that file.
 
 ## Uninstall
 

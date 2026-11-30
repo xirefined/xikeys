@@ -6,7 +6,7 @@ Bug reports, screenshots of something wrong, fixes and ideas are accepted.
 
 - **The code is written with AI (Claude) and tested in game.** How it works and where its numbers come from: [TECHNICAL.md](TECHNICAL.md).
 - **Nothing of Square Enix's is added**, and no file of the game's is changed.
-- One of six: xihdui, ximap, xirange, xiperf, imguiscale, xikeys. A change that another one sees (a shared file, what they say to each other)
+- One of the xirefined suite: xihdui, ximap, xirange, xiperf, xiwide, imguiscale, xikeys. A change that another one sees (a shared file, what they say to each other)
   is made in both.
 
 ## Bugs and ideas
@@ -21,7 +21,8 @@ form there too.
 - **The addon** is Lua: edit it in Ashita's folder or copy it there, then `/addon reload xikeys`. Most of it is shared
   with the Windower build (`addon/xikeys/xk_app.lua`, `xikeys_core.lua`): `tools\install.ps1 -Windower <folder>` builds
   that one's DLL (WSL with MinGW) and copies it, then `//lua reload xikeys`.
-- **Tests:** `bash tests/run.sh` (LuaJIT). GitHub runs them on every pull request.
+- **Tests:** `bash tests/run.sh` (LuaJIT, Python 3); `bash tools/release.sh check` builds the DLL too. GitHub runs them
+  on every pull request.
 - A pull request says what it fixes or does better, how it was checked, and the lines for the changelog. AI-written code is accepted if it is stated
   and has been run.
 

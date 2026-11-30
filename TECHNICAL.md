@@ -31,7 +31,13 @@ Names seen: `loby2win` the title screen, `dbnamese` the character list, `menuwin
 The top row's + is found by the keyboard's layout (`VkKeyScan` and `MapVirtualKey`, a scan code, which is DirectInput's
 number), once as it loads; the US layout's if that fails.
 
-If the pattern is not found (the game updated), nothing counts and the keys are the game's.
+If the pattern is not found, nothing counts and the keys are the game's. It is looked for again about every 2 s
+(120 frames) until it is found: a loader's start-up script can load xikeys before the game has unpacked its code. A game
+update that changes the code around it leaves it not found for good.
+
+On Windower a key-up can go missing: a key let go while the game's window has no focus never reaches the `keyboard`
+event, which would leave the keypad's key held. So each frame a key xikeys has as down is checked against Windows'
+own state (`GetAsyncKeyState`, through the DLL); one Windows has had up for two frames running counts as up.
 
 ## The files
 
@@ -41,13 +47,14 @@ If the pattern is not found (the game updated), nothing counts and the keys are 
 | `addon/xikeys/xk_app.lua` | both | the menu read from memory, each frame's look, the presses, the commands, the report's lines |
 | `addon/xikeys/xikeys.lua`, `xk_host_ashita.lua` | Ashita | its events and settings; memory through `ashita.memory`, the layout through ffi |
 | `windower/xikeys/xikeys.lua`, `xk_host_windower.lua` | Windower | its events, `config` settings (`data\settings.xml`), `setkey` |
-| `windower/xikeys/xk_cdef.lua`, `dll/` | Windower | the DLL and its exports' declarations |
+| `windower/xikeys/xk_cdef.lua`, `dll/` | Windower | the DLL and its exports' declarations; `dll/xi_find.h` is the suite's search |
+| `tools/version.py`, `tools/release.sh` | | the version and changelog, the release step, the zips |
 
 The shared files are plain Lua 5.1 (Windower's Lua has no ffi and no LuaJIT): `tests/lua51_check.lua` reads every file
 `windower/MANIFEST` lists for what only LuaJIT takes.
 
 Windower's Lua cannot read the game's memory, so on Windower a small DLL does (`dll/xikeys.c`: the pattern search, a
-read, and Windows' `VkKeyScan` and `MapVirtualKey`). The search is the suite's own (`dll/xi_find.h`, xihdui's, described
+read, Windows' `VkKeyScan` and `MapVirtualKey`, and `GetAsyncKeyState`). The search is the suite's own (`dll/xi_find.h`, xihdui's, described
 in its `docs/PROTOCOL.md`): it looks only through the game's code and takes a pattern only when it is there exactly once,
 as the menu's is. It is a Lua C module (`dll/windower/lua_module.c`, ximap's module)
 linked against Windower's `LuaCore.dll` through an import library made from `dll/windower/luacore.def` at build time
@@ -81,19 +88,26 @@ there is left alone (Windower keeps a loaded one open).
 |---|---|
 | `tests/test_core.lua` | what counts where, the keyboard's + |
 | `tests/test_addon.lua` | Ashita's entry on a stand-in Ashita: the keyboard's state, typing, the commands |
-| `tests/test_windower.lua` | Windower's entry on a stand-in Windower and DLL: `setkey` pressed and let go, every command, the settings, no DLL |
+| `tests/test_windower.lua` | Windower's entry on a stand-in Windower and DLL: `setkey` pressed and let go, a lost key-up, every command, the settings, no DLL |
 | `tests/lua51_check.lua` | Windower's files: plain Lua 5.1 |
+| `tests/test_xireport.lua` | the suite's bug report (a shared file) |
+| `tools/test_version.py` | the version tool: build numbers, the release step, what may be packed (Python 3) |
 | `tests/test_wmodule.lua` | the DLL in Windower's own Lua (Windows, with Windower) |
 
-`bash tests/run.sh` runs all but the last.
+`bash tests/run.sh` runs all but the last; `bash tools/release.sh check` runs them and builds the DLL too (warnings are
+errors). GitHub runs both on every push and pull request.
 
 ## Release
 
+How versions and releases work: [CONTRIBUTING.md](CONTRIBUTING.md#releases).
+
 ```
+bash tools/release.sh release [--minor | --major | --version X]
 bash tools/release.sh
 ```
 
-Runs the tests, builds the DLL and packs two zips in `build/release/`, the files to attach to a GitHub release tagged
-`v<version>`: `xikeys-<version>.zip` (Ashita's: `addons/xikeys/`, the addon, `LICENSE`, the documents) and
-`xikeys-<version>-windower.zip` (Windower's: the files `windower/MANIFEST` lists, its DLL among them, and the same
-documents). The two entries' versions must be the same.
+The first makes the release (the changelog's section, the version in both entries, the checks, a commit and a local
+tag `vX`). The second packs two zips in `build/release/`, the files to attach to the GitHub release: `xikeys-<version>.zip`
+(Ashita's: `addons/xikeys/`, the addon, `LICENSE`, the documents) and `xikeys-<version>-windower.zip` (Windower's: the
+files `windower/MANIFEST` lists, its DLL among them, and the same documents). It packs only a release (three numbers)
+with nothing left under `## Unreleased`.

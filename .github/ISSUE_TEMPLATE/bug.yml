@@ -7,12 +7,12 @@ body:
       value: |
         Thanks for reporting. In game, type `/xk report`: it copies a report to the clipboard (and saves it to
         `addons\xikeys\report.txt`). It holds the versions, the menu open and xikeys's state, and no paths or
-        names. Paste it below.
+        names. Paste it below. On Windower, `//xk report` saves it to `addons\xikeys\data\report.txt`: attach that file.
   - type: textarea
     id: report
     attributes:
       label: The report
-      description: Paste what `/xk report` copied. If xikeys won't load at all, say so and give your xikeys and Ashita versions instead.
+      description: Paste what `/xk report` copied. If xikeys won't load at all, say so and give your xikeys version and your loader (Ashita or Windower) and its version instead.
       render: text
     validations:
       required: true
