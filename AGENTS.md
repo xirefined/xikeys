@@ -13,7 +13,7 @@ An addon for [Ashita v4](https://www.ashitaxi.com/) and [Windower 4](https://www
 | `windower/` | Windower's entry `xikeys/xikeys.lua`, its host `xk_host_windower.lua`, the DLL's declarations `xk_cdef.lua`; `MANIFEST`, the files Windower gets |
 | `dll/` | Windower's DLL: `xikeys.c`, `windower/lua_module.c` (the suite's generic Lua C module, as ximap's), `build.sh` (WSL, MinGW) |
 | `tests/`, `tools/` | the tests; installing (`install.ps1`), the version (`version.py`), releases and the zips (`release.sh`) |
-| `xireport.lua`, `xiupdate.lua`, `tests/test_xireport.lua`, `dll/xi_find.h`, `dll/xi_chain.c` | shared, the same file in each repo that has it: change them in xihdui, then run `python tools/suite.py sync` there (xikeys hooks nothing, so `xi_chain.c` is kept but not built) |
+| `addon/xikeys/xireport.lua`, `addon/xikeys/xiupdate.lua`, `tests/test_xireport.lua`, `dll/xi_find.h`, `dll/xi_chain.c` | shared, the same file in each repo that has it: change them in xihdui, then run `python tools/suite.py sync` there (xikeys hooks nothing, so `xi_chain.c` is kept but not built) |
 
 ## Making a change
 

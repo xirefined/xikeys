@@ -112,7 +112,7 @@ errors). GitHub runs both on every push and pull request.
 
 ## Release
 
-How versions and releases work: [CONTRIBUTING.md](CONTRIBUTING.md#releases).
+How versions and releases work: [CONTRIBUTING.md](https://github.com/xirefined/xikeys/blob/main/CONTRIBUTING.md#releases).
 
 ```
 bash tools/release.sh release [--minor | --major | --version X]
@@ -120,7 +120,14 @@ bash tools/release.sh
 ```
 
 The first makes the release (the changelog's section, the version in both entries, the checks, a commit and a local
-tag `vX`). The second packs two zips in `build/release/`, the files to attach to the GitHub release: `xikeys-<version>.zip`
+tag `vX`). The second packs two zips in `build/release/`: `xikeys-<version>.zip`
 (Ashita's: `addons/xikeys/`, the addon, `LICENSE`, the documents) and `xikeys-<version>-windower.zip` (Windower's: the
 files `windower/MANIFEST` lists, its DLL among them, and the same documents). It packs only a release (three numbers)
 with nothing left under `## Unreleased`.
+
+Pushing the tag makes the GitHub release: `git push origin vX`, the tag on its own (GitHub starts no workflow when more
+than three tags are pushed at once). The tag runs `.github/workflows/release.yml` (the same file in every xirefined
+repo) on GitHub's Ubuntu runner: it runs `tools/release.sh`, checks every zip is that version's, writes
+`SHA256SUMS.txt`, and creates the release "xikeys X", its notes the `## X (date)` section of CHANGELOG.md and the
+SHA-256s, with the zips and `SHA256SUMS.txt` attached. It is marked a pre-release while the workflow's `PRERELEASE` is
+`'true'`.

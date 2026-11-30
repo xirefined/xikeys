@@ -39,7 +39,13 @@ Changes land on main one at a time, each tested; players get them in releases, m
 - **Making one:** `tools/release.sh release` (the next patch; `--minor`, `--major`, `--version X`) renames
   `## Unreleased` to the version and date, sets the version in both loaders' entries, runs every check, commits
   `X: release` and tags `vX`. `tools/release.sh` then packs the two zips; it refuses a build, or lines left under
-  `## Unreleased`. Publishing is the maintainer's.
+  `## Unreleased`.
+- **Publishing:** pushing the tag on its own, `git push origin vX`, makes the GitHub release (GitHub starts no workflow
+  when more than three tags are pushed at once). `.github/workflows/release.yml`, the same file in every xirefined
+  repo, runs on GitHub's Ubuntu runner: `tools/release.sh`, a check that every zip is that version's, then
+  `SHA256SUMS.txt`, and the release "xikeys X" with the `## X (date)` section of CHANGELOG.md and the SHA-256s as its
+  notes, the zips and `SHA256SUMS.txt` attached. It is marked a pre-release while the workflow's `PRERELEASE` is
+  `'true'`. Pushing the tag is the maintainer's.
 
 ## Licence
 
