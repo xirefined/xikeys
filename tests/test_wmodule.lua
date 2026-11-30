@@ -25,6 +25,9 @@ for i, v in ipairs({ 0x55, 0x8B, 0x48, 0x0C, 0x85, 0xC9, 0x74, 0x10, 0x8B, 0x51 
 check('a pattern found, ?? any byte (at 6, 1-based: after the 0x55 at 5)', lib.xk_test_find('8B480C85C974??8B51', b, 32) == 6, lib.xk_test_find('8B480C85C974??8B51', b, 32))
 check('... spaced as Ashita\'s', lib.xk_test_find('8B 48 0C 85 ?? 74', b, 32) == 6)
 check('... not there: 0', lib.xk_test_find('8B480C85C975', b, 32) == 0)
+for i, v in ipairs({ 0x8B, 0x48, 0x0C }) do b[i + 19] = v >= 128 and v - 256 or v end
+check('... there twice: 0 (not sure which)', lib.xk_test_find('8B480C', b, 32) == 0)
+check('... the longer one still once', lib.xk_test_find('8B480C85C974??8B51', b, 32) == 6)
 check('... a pattern it cannot read: 0', lib.xk_test_find('8B4', b, 32) == 0 and lib.xk_test_find('ZZ', b, 32) == 0)
 check('no game here: xk_mem_find 0', lib.xk_mem_find('8B480C85C974??8B510885D274??3B05', 16) == 0)
 

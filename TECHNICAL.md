@@ -47,7 +47,9 @@ The shared files are plain Lua 5.1 (Windower's Lua has no ffi and no LuaJIT): `t
 `windower/MANIFEST` lists for what only LuaJIT takes.
 
 Windower's Lua cannot read the game's memory, so on Windower a small DLL does (`dll/xikeys.c`: the pattern search, a
-read, and Windows' `VkKeyScan` and `MapVirtualKey`). It is a Lua C module (`dll/windower/lua_module.c`, ximap's module)
+read, and Windows' `VkKeyScan` and `MapVirtualKey`). The search is the suite's own (`dll/xi_find.h`, xihdui's, described
+in its `docs/PROTOCOL.md`): it looks only through the game's code and takes a pattern only when it is there exactly once,
+as the menu's is. It is a Lua C module (`dll/windower/lua_module.c`, ximap's module)
 linked against Windower's `LuaCore.dll` through an import library made from `dll/windower/luacore.def` at build time
 (nothing of Windower's is in the repository), loaded with `package.loadlib`. Its one caller binds each export from its
 declaration in `xk_cdef.lua`. Ashita's build has no DLL.
