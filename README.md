@@ -31,7 +31,7 @@ both, which is why the menu opens.) xikeys makes the top row's keys count there.
 
 ### Ashita
 
-1. Download `xikeys-<version>.zip` from [Releases](https://github.com/petreman/xikeys/releases) (not the green Code
+1. Download `xikeys-<version>.zip` from [Releases](https://github.com/xirefined/xikeys/releases) (not the green Code
    button).
 2. Extract it into your Ashita folder: the one with `ashita-cli.exe`, `addons` and `scripts` in it (on HorizonXI:
    `HorizonXI\Game`). It lands in `addons\xikeys`.
@@ -39,7 +39,7 @@ both, which is why the menu opens.) xikeys makes the top row's keys count there.
 
 ### Windower
 
-1. Download `xikeys-<version>-windower.zip` from [Releases](https://github.com/petreman/xikeys/releases).
+1. Download `xikeys-<version>-windower.zip` from [Releases](https://github.com/xirefined/xikeys/releases).
 2. Extract it into your Windower folder: the one with `Windower.exe` and `addons` in it. It lands in `addons\xikeys`.
 3. In game: `//lua load xikeys`. To load it every time, add `lua load xikeys` to `Windower\scripts\init.txt`.
 
@@ -101,7 +101,7 @@ every addon that changes the game, it's outside Square Enix's terms of service. 
 - **The game drops a quick press now and then:** it does with the keypad's keys too.
 - **Change View on the creator's name screen:** the game does not change the view there, with any keyboard.
 - **A problem to report:** type `/xk report`, open a
-  [new issue](https://github.com/petreman/xikeys/issues/new/choose) and paste it (it's on the clipboard, and in
+  [new issue](https://github.com/xirefined/xikeys/issues/new/choose) and paste it (it's on the clipboard, and in
   `addons\xikeys\report.txt`). It holds the versions, the menu open and the addons loaded, and no paths or names.
 
 ## Uninstall
@@ -111,7 +111,7 @@ every addon that changes the game, it's outside Square Enix's terms of service. 
 
 ## Contributing
 
-Reports, ideas and fixes are welcome: see CONTRIBUTING.md in the [repository](https://github.com/petreman/xikeys/blob/main/CONTRIBUTING.md).
+Reports, ideas and fixes are welcome: see CONTRIBUTING.md in the [repository](https://github.com/xirefined/xikeys/blob/main/CONTRIBUTING.md).
 
 ## Credits and licence
 

@@ -18,7 +18,7 @@ addon.name      = 'xikeys';
 addon.author    = 'petreman';
 addon.version   = '1.1.0';
 addon.desc      = 'The game\'s + and 5 shortcuts on keyboards without a numeric keypad.';
-addon.link      = 'https://github.com/petreman/xikeys';
+addon.link      = 'https://github.com/xirefined/xikeys';
 
 require 'common';
 local ffi       = require 'ffi';
@@ -42,7 +42,7 @@ settings.register('settings', 'settings_update', function (s)
 end);
 
 ashita.events.register('load', 'load_cb', function ()
-    update.start('petreman/xikeys');
+    update.start('xirefined/xikeys');
     A = xapp.new(host, settings.load(defaults));
     A.start();
 end);
