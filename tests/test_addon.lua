@@ -17,13 +17,13 @@ package.loaded.xiupdate = { start = function () end, step = function () end, com
 local reported = nil
 package.loaded.xireport = { run = function (r) reported = r; return 'report copied' end }
 
-local menu_text, input_open = '', 0
+local menu_text, input_open, unpacked = '', 0, true
 local events, said = {}, {}
 print = function (m) said[#said + 1] = m end
 ashita = {
     events = { register = function (ev, _, fn) events[ev] = fn end },
     memory = {
-        find = function (mod, _, pat, off) return (mod == 'FFXiMain.dll' and pat == '8B480C85C974??8B510885D274??3B05') and 0x1000 + off or 0 end,
+        find = function (mod, _, pat, off) return (unpacked and mod == 'FFXiMain.dll' and pat == '8B480C85C974??8B510885D274??3B05') and 0x1000 + off or 0 end,
         read_uint32 = function (a) return ({ [0x1010] = 0x2000, [0x2000] = 0x3000, [0x3004] = 0x4000 })[a] or 0 end,
         read_string = function (a, k) return a == 0x4046 and menu_text:sub(1, k) or '' end,
     },
@@ -60,6 +60,11 @@ cmd('/xk report'); check(reported and reported.name == 'xikeys' and #reported.li
 said = {}; cmd('/xk bogus'); check(said[1]:find('"bogus" is not one of its commands', 1, true), 'a mistyped command is refused')
 check(cmd('/xk update now') and #said == 1, '/xk update: xiupdate\'s')
 check(not cmd('/other'), 'another addon\'s command passes')
+
+-- loaded before the game's code was unpacked (the pattern not there yet): looked for again every 120 frames
+unpacked = false; events['load'](); menu_text = 'menu    inventor'
+for _ = 1, 119 do frame() end; check(read(state(0x0D))[0x4E] == 0, 'not unpacked yet: nothing set')
+unpacked = true; frame(); check(read(state(0x0D))[0x4E] == 0x80, '... found on the next look: + set')
 
 io.write(('test_addon.lua: %d checks, %d failed\n'):format(n, fails))
 os.exit(fails == 0 and 0 or 1)

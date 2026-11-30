@@ -17,6 +17,8 @@ local mem = { [MENU_AT] = 0x2000, [0x2000] = 0x3000, [0x3004] = 0x4000 }
 local menu_text = ''
 local function set_menu(name) menu_text = name == '' and '' or ('menu    ' .. name) end
 local layout = { vk = 0x1BB, sc = 0x0D }        -- (US: + is Shift and =, scan code 0x0D)
+local phys = {}                                 -- (the keys as Windows has them: what GetAsyncKeyState says)
+local unpacked = true                           -- (false: the game's code not unpacked yet, the pattern not there)
 
 -- the DLL's module: bind gives each export as a Lua function, buf a table indexed from 0
 local bound = {}
@@ -27,7 +29,7 @@ local function module()
         str = function () return '' end,
         bind = function (name, sig)
             bound[name] = sig
-            if name == 'xk_mem_find' then return function (pat, off) return pat == '8B480C85C974??8B510885D274??3B05' and 0x1000 + off or 0 end end
+            if name == 'xk_mem_find' then return function (pat, off) return unpacked and pat == '8B480C85C974??8B510885D274??3B05' and 0x1000 + off or 0 end end
             if name == 'xk_mem_read' then return function (a, out, k)
                 if a >= 0x4046 and a < 0x4046 + 16 then
                     for i = 0, k - 1 do local ch = menu_text:byte(a - 0x4046 + i + 1); out[i] = ch or 0 end
@@ -37,7 +39,11 @@ local function module()
                 out[0] = mem[a]; return 1
             end end
             if name == 'xk_vk_scan' then return function (ch) return ch == 0x2B and layout.vk or -1 end end
-            if name == 'xk_map_vk' then return function (code) return code == layout.vk % 256 and layout.sc or 0 end end
+            if name == 'xk_map_vk' then return function (code, ty)
+                if ty == 1 then return 0x100 + code end   -- (scan code to a stand-in virtual key)
+                return code == layout.vk % 256 and layout.sc or 0
+            end end
+            if name == 'xk_key_down' then return function (vk) return phys[vk - 0x100] and 1 or 0 end end
             if name == 'xk_test_find' then return function () return 0 end end
             return nil
         end,
@@ -71,7 +77,7 @@ windower = {
 }
 local function last_said() return said[#said] or '' end
 local function frame() events['prerender']() end
-local function key(dik, down) return events['keyboard'](dik, down, 0, false) end
+local function key(dik, down) phys[dik] = down; return events['keyboard'](dik, down, 0, false) end
 local function cmds() local t = table.concat(sent, '|'); sent = {}; return t end
 local function load_addon()
     events, said, sent = {}, {}, {}
@@ -83,8 +89,8 @@ end
 load_addon()
 check(_addon.name == 'xikeys' and _addon.commands[2] == 'xk', 'the addon names itself and //xk')
 check(loaded_from == addon_path .. 'xikeys-' .. _addon.version .. '-windower.dll', 'its DLL, by its version, beside it: ' .. tostring(loaded_from))
-for _, e in ipairs({ 'xk_mem_find', 'xk_mem_read', 'xk_vk_scan', 'xk_map_vk' }) do check(bound[e] ~= nil, 'bound: ' .. e) end
-check(bound.xk_mem_find == 'usi' and bound.xk_mem_read == 'iipi' and bound.xk_vk_scan == 'ii' and bound.xk_map_vk == 'uii', 'their signatures from xk_cdef')
+for _, e in ipairs({ 'xk_mem_find', 'xk_mem_read', 'xk_vk_scan', 'xk_map_vk', 'xk_key_down' }) do check(bound[e] ~= nil, 'bound: ' .. e) end
+check(bound.xk_mem_find == 'usi' and bound.xk_mem_read == 'iipi' and bound.xk_vk_scan == 'ii' and bound.xk_map_vk == 'uii' and bound.xk_key_down == 'ii', 'their signatures from xk_cdef')
 check(#said == 0, 'nothing said on load: ' .. last_said())
 
 -- no menu: the top row's + is the game's
@@ -104,6 +110,16 @@ key(0x06, false)
 key(0x0D, true); cmds()
 set_menu(''); frame(); check(cmds() == 'setkey numpad+ up', 'the menu closed while held: let go')
 key(0x0D, false); check(cmds() == '', '... and nothing when the key comes up')
+
+-- a key-up Windower never passes on (the window lost focus while + was down): let go once Windows has had it up for two
+-- frames; one held for many frames stays held
+set_menu('inventor'); frame()
+key(0x0D, true); cmds(); for _ = 1, 30 do frame() end; check(cmds() == '', 'held for 30 frames: still held')
+phys[0x0D] = false; frame(); check(cmds() == '', 'its key-up lost: one frame up, still held')
+frame(); check(cmds() == 'setkey numpad+ up', '... two frames up: let go')
+key(0x0D, true); check(cmds() == 'setkey numpad+ down', '... pressed again: held again')
+phys[0x0D] = false; frame(); phys[0x0D] = true; frame(); frame(); check(cmds() == '', 'up for one frame only: still held')
+key(0x0D, false); cmds()
 
 -- typing in the chat line: + is a letter
 set_menu('inline'); info.chat_open = true; frame()
@@ -132,7 +148,7 @@ check(last_said():find('On:', 1, true) and last_said():find('//xk on | off | sta
 check(not last_said():find('update', 1, true), '... no update check on Windower')
 said = {}; events['addon command']('status')
 check(#said == 4 and said[2]:find('menu "inventor"', 1, true) and said[1]:find('key 0x0D', 1, true), '//xk status: ' .. table.concat(said, ' / '))
-check(said[1]:find('presses 5', 1, true), '... the presses counted (5 so far): ' .. said[1])
+check(said[1]:find('presses 7', 1, true), '... the presses counted (7 so far): ' .. said[1])
 events['addon command']('nonsense'); check(last_said():find('"nonsense" is not one of its commands', 1, true), 'a mistyped command is refused')
 events['addon command']('report')
 local f = io.open(addon_path .. 'data/report.txt'); local rep = f and f:read('*a') or ''; if f then f:close() end
@@ -159,6 +175,12 @@ layout = { vk = 0x1BB, sc = 0x0D }
 local old = mem[MENU_AT]; mem[MENU_AT] = nil
 load_addon(); frame(); key(0x0D, true); key(0x0D, false); check(cmds() == '', 'a menu chain that cannot be read: nothing')
 mem[MENU_AT] = old
+
+-- loaded before the game's code was unpacked: the menus looked for again until found
+unpacked = false; load_addon(); set_menu('inventor')
+for _ = 1, 119 do frame() end; key(0x0D, true); key(0x0D, false); check(cmds() == '', 'not unpacked yet: nothing')
+unpacked = true; frame(); key(0x0D, true); check(cmds() == 'setkey numpad+ down', '... found on the next look (frame 120): + held')
+key(0x0D, false); cmds()
 
 -- no DLL: said once, the keys the game's, commands still answer
 dll_present = false; load_addon(); set_menu('inventor'); frame()

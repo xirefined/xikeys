@@ -17,7 +17,7 @@
 
 _addon.name     = 'xikeys';
 _addon.author   = 'petreman';
-_addon.version  = '1.1.0.1';
+_addon.version  = '1.1.0.2';
 _addon.commands = { 'xikeys', 'xk' };
 
 -- (the files beside this one first: xk_app.lua and the rest)
@@ -63,9 +63,24 @@ windower.register_event('keyboard', function (dik, down)
     return false;                                 -- (the key itself is the game's, as it was)
 end);
 
+-- A key-up Windower never passed on (the game's window lost focus while the key was down) would leave the keypad's key
+-- held: a key still down here that Windows has had up for two frames running counts as up.
+local up_for = {};
+local function lost_ups()
+    for k, v in pairs(keys) do
+        if (v >= 0x80 and host.key_up(k)) then
+            up_for[k] = (up_for[k] or 0) + 1;
+            if (up_for[k] >= 2) then keys[k] = 0; up_for[k] = nil; end
+        else
+            up_for[k] = nil;
+        end
+    end
+end
+
 -- Each frame: what the game shows; the keypad's keys follow it
 windower.register_event('prerender', function ()
     A.look();
+    lost_ups();
     local ok, e = pcall(sync);
     if (not ok) then A.st.failed = tostring(e); let_go(); end
 end);

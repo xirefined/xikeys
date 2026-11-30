@@ -36,6 +36,8 @@ local w = m.buf('u', 1); w[0] = 7
 check('reading address 0: 0, the buffer kept', lib.xk_mem_read(0, w, 4) == 0 and w[0] == 7)
 check('reading an unmapped address: 0', lib.xk_mem_read(16, w, 4) == 0 and w[0] == 7)
 
+check('xk_key_down: 0 for no key, 0 or 1 for a key', lib.xk_key_down(0) == 0 and lib.xk_key_down(300) == 0 and (lib.xk_key_down(0x41) == 0 or lib.xk_key_down(0x41) == 1))
+
 -- the keyboard's layout, from Windows
 local vk = lib.xk_vk_scan(0x2B)
 check('VkKeyScan(\'+\'): a key, or -1', vk == -1 or (vk > 0 and vk < 0x10000), vk)

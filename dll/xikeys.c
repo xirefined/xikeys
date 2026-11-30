@@ -8,7 +8,8 @@
  *                              0 none, or more than one
  *   xk_mem_read(addr, out, n)  n bytes at addr into out (1 read, 0 not readable: out left as it was)
  *   xk_vk_scan(ch)             VkKeyScanA(ch): the key in its low byte, Shift etc. above; -1 none
- *   xk_map_vk(code, type)      MapVirtualKeyA(code, type) */
+ *   xk_map_vk(code, type)      MapVirtualKeyA(code, type)
+ *   xk_key_down(vk)            1 while Windows has that key down (GetAsyncKeyState), else 0 */
 #include <windows.h>
 #include <stdint.h>
 #include <string.h>
@@ -30,6 +31,7 @@ EXPORT int xk_mem_read(unsigned addr, void *out, int n) {
 
 EXPORT int xk_vk_scan(int ch) { return (int)VkKeyScanA((CHAR)ch); }
 EXPORT unsigned xk_map_vk(unsigned code, unsigned type) { return MapVirtualKeyA(code, type); }
+EXPORT int xk_key_down(int vk) { return vk > 0 && vk < 256 && (GetAsyncKeyState(vk) & 0x8000) ? 1 : 0; }
 
 /* (for tests/test_wmodule.lua, outside the game: a pattern found in a buffer the test makes, the same search) */
 EXPORT unsigned xk_test_find(const char *pat, const void *in, int len) {

@@ -16,6 +16,7 @@ local app = {};
 
 -- The menu the game has open: the pattern other addons use (minimapcontrol, ximap); its name 0x46 into the window object
 app.MENU_PATTERN, app.MENU_OFF = '8B480C85C974??8B510885D274??3B05', 16;
+app.RETRY = 120;                                    -- (frames between looks for it while it is not found: about 2 s)
 
 function app.new(host, s)
     local A = { s = s, st = { menu = '', typing = false, plus = false, five = false, plus_key = core.US_PLUS,
@@ -31,9 +32,15 @@ function app.new(host, s)
             return core.plus_from(vk, host.map_vk(vk % 256));
         end);
         if (ok) then st.plus_key, st.shifted = k, sh; else st.plus_key, st.shifted, st.failed = core.US_PLUS, false, tostring(k); end
-        local ok2, at = pcall(host.find, app.MENU_PATTERN, app.MENU_OFF);
-        menu_at = ok2 and at or 0;
-        if (not ok2) then st.failed = tostring(at); end
+        A.find();
+    end
+    -- where the game keeps its menus; looked for again every RETRY frames while not found (loaded before the game's
+    -- code was unpacked, as a loader's start-up script can)
+    local looks = 0;
+    function A.find()
+        local ok, at = pcall(host.find, app.MENU_PATTERN, app.MENU_OFF);
+        menu_at = ok and tonumber(at) or 0;
+        if (not ok) then st.failed = tostring(at); end
     end
     function A.menu_found() return menu_at ~= nil and menu_at ~= 0; end
 
@@ -48,6 +55,10 @@ function app.new(host, s)
 
     -- Each frame: what the game shows (a failure leaves the keys as the game has them)
     function A.look()
+        if (not A.menu_found()) then
+            looks = looks + 1;
+            if (looks >= app.RETRY) then looks = 0; A.find(); end
+        end
         local ok, why = pcall(function ()
             st.menu = A.menu_name();
             st.typing = host.typing() == true;

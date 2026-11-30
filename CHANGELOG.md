@@ -11,6 +11,10 @@
 - For contributors: releases are their own step (`tools/release.sh release`); between them the version has a fourth
   number, raised by each change (`python tools/version.py next`). See CONTRIBUTING.md.
 - For contributors: the README follows the suite's layout, with the shared load block.
+- Loaded before the game had finished starting (from a loader's start-up script), xikeys now finds the game's menus
+  once they are there, instead of staying off until reloaded.
+- Windower: if the game's window loses focus while the top row's + or 5 is down, the keypad's key is let go as soon as
+  Windows has the key up, instead of staying held until the key is pressed again.
 
 ## 1.1.0 (2026-11-29)
 
