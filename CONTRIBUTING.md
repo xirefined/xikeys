@@ -49,8 +49,8 @@ Changes land on main one at a time, each tested; players get them in releases, m
 
 - **The version in the repo is always a release's** (three numbers, 1.2.0): the last one, until the next is made. Only
   a release sets it, in both loaders' entries.
-- **A build** between releases is the last release and a fourth number, how many commits along main's line it is from
-  that release (1.2.0.7). It comes from git when you build (`python tools/xiver.py build`), never a commit:
+- **A build** between releases is the last release and a fourth number, how many commits it has since
+  that release, merged branches' too (1.2.0.7). It comes from git when you build (`python tools/xiver.py build`), never a commit:
   `tools\install.ps1` names Windower's DLL with it (a running game keeps a DLL of the same name loaded) and writes it
   into the copies it installs. They sort as numbers, and the update check compares them the same way: 1.2.0 < 1.2.0.7
   < 1.2.1.
