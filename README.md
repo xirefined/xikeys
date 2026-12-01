@@ -2,9 +2,12 @@
 
 Final Fantasy XI's **+** and **5** shortcuts on a keyboard without a numeric keypad.
 
-The game's hints say "+" ("+ : Sort", "+ : Manage Settings", "Press + to generate a random name"), but it only listens
-to the numeric keypad's. On a tenkeyless or laptop keyboard the key with a + on it does nothing. (Its "-" works from
-both, which is why the menu opens.) xikeys makes the top row's keys count there.
+Ashita v4 and Windower 4 · pre-release · MIT · changes no game files · on Ashita, checks GitHub once a day for a newer
+version
+
+The game's hints say "+" ("+ : Sort", "+ : Manage Settings", "Press + to generate a random name"), but the game only
+listens to the numeric keypad's +. On a tenkeyless or laptop keyboard, the key with a + on it does nothing. (The
+game's "-" works from both, which is why the menu opens.) xikeys makes the top row's keys count there.
 
 <!-- screenshots: the maintainer adds them here (taken by hand; none generated) -->
 
@@ -12,65 +15,76 @@ both, which is why the menu opens.) xikeys makes the top row's keys count there.
 
 | Key (top row) | Where | What it does |
 |---|---|---|
-| **+** (the = key, no Shift needed) | Any menu with a "+" hint: items, storage, equipment, search... | What the hint says: sort, options |
+| **+** (on a US keyboard, the = key, no Shift needed) | Any menu with a "+" hint: items, storage, equipment, search... | What the hint says: sort, options |
 | **+** | Character list | Manage Settings |
 | **+** | Character creator, the name | Makes up a random name |
 | **5** | Character creator, every screen but the name | Changes the view |
 
-- One press is one press of the key the game listens for. Nothing is pressed automatically.
-- Only where it counts: not while you type (a + in chat is a +), and not with no menu open. The keys keep what they do.
-- The numeric keypad, if you have one, works as ever.
-- It finds the + of your keyboard's layout (a German keyboard's is elsewhere than a US one's).
+- **One press is one press** of the key the game listens for. Nothing is pressed for you.
+- **Only where it counts:** not while you type (a + in chat is a +), and not with no menu open. The keys keep what
+  they do everywhere else.
+- **Your numeric keypad**, if you have one, works as before.
+- **Any keyboard layout:** xikeys finds the + on yours (a German keyboard's is in a different place from a US one's).
 
 ## Requirements
 
-- [Ashita v4](https://www.ashitaxi.com/) or [Windower 4](https://www.windower.net/)
-- Windows. Linux/Wine: untested.
+- [Ashita v4](https://www.ashitaxi.com/) or [Windower 4](https://www.windower.net/). Nothing else.
+- Windows. Linux and Wine: untested.
+- Like every addon that changes the game, it's outside Square Enix's terms of service: use it at your own risk.
+  Private servers have their own rules for addons, so check yours first.
 
 ## Install
 
 ### Ashita
 
-1. Download `xikeys-<version>.zip` from [Releases](https://github.com/xirefined/xikeys/releases) (not the green Code
-   button).
-2. Extract it into your Ashita folder: the one with `ashita-cli.exe`, `addons` and `scripts` in it (on HorizonXI:
-   `HorizonXI\Game`). It lands in `addons\xikeys`.
-3. In game: `/addon load xikeys`. To load it every time, add that line to your Ashita script.
+1. Download `xikeys-<version>.zip` from [Releases](https://github.com/xirefined/xikeys/releases). Take the zip under
+   Assets, not the green Code button.
+2. Extract it into your Ashita folder, the one with `ashita-cli.exe` in it (on HorizonXI: `HorizonXI\Game`). The files
+   land in `addons\xikeys`.
+3. In game, type `/addon load xikeys`.
+4. Check it works: open your items and press the top row's +. The list sorts, and `/xk status` counts the press.
+
+Optional: to load it every time, add `/addon load xikeys` to your Ashita script. That's the `.txt` file in Ashita's
+`scripts` folder that your launcher profile runs (often `default.txt`). To load the whole suite, see
+[Works with](#works-with).
 
 ### Windower
 
 1. Download `xikeys-<version>-windower.zip` from [Releases](https://github.com/xirefined/xikeys/releases).
-2. Extract it into your Windower folder: the one with `Windower.exe` and `addons` in it. It lands in `addons\xikeys`.
-3. In game: `//lua load xikeys`. To load it every time, add `lua load xikeys` to `Windower\scripts\init.txt`.
+2. Extract it into your Windower folder, the one with `Windower.exe` in it. The files land in `addons\xikeys`.
+3. In game, type `//lua load xikeys`.
+4. Check it works: open your items and press the top row's +. The list sorts, and `//xk status` counts the press.
+
+Optional: to load it every time, add `lua load xikeys` to `Windower\scripts\init.txt`.
 
 ## Update
 
-On Ashita, xikeys tells you in the chat when a newer release is out. It checks GitHub at most once a day and only reads
-the version number; nothing is downloaded. `/xk update off` turns the check off. The Windower build has no update check.
+1. Download the new zip.
+2. Extract it where you extracted the first one, over the old files.
+3. Type `/addon reload xikeys` (Windower: `//lua reload xikeys`).
 
-To update, extract the new zip over your `addons\xikeys` folder, then `/addon reload xikeys` (on Windower
-`//lua reload xikeys`). Your settings are kept.
+Your setting is kept. On Ashita, xikeys says in the chat log when a newer release is out. It checks GitHub at most
+once a day and reads only the version number. `/xk update off` turns the check off. Windower has no update check.
 
 ## Commands
 
+Type `/xikeys` or `/xk` on Ashita, `//xikeys` or `//xk` on Windower.
+
 | Command | What it does |
 |---|---|
-| `/xikeys`, `/xk` | Shows what it is doing |
-| `/xk on` / `off` | On or off, remembered |
-| `/xk status` | What it sees: the menu open, the + key, the presses counted |
-| `/xk report` | Copies a bug report to the clipboard |
-| `/xk update [on \| off \| now]` | The check for a newer xikeys on GitHub (once a day; it only tells you) |
-
-On Windower, type `//xikeys` or `//xk` in place of `/xk`. `//xk report` saves the bug report to
-`addons\xikeys\data\report.txt` (attach it to the issue). There is no `update` command.
+| `/xk` | Says what xikeys is doing |
+| `/xk on` / `off` | Turns it on or off. Remembered |
+| `/xk status` | Says what it sees: the menu open, the + key, the presses counted |
+| `/xk report` | Makes a bug report (see [Troubleshooting](#troubleshooting)) |
+| `/xk update on` / `off` / `now` | Turns the daily check for a newer release on or off, or checks at once (Ashita) |
 
 ## Settings
 
-On or off is the one setting (on by default), set with `/xk on` and `/xk off`. On Ashita it is kept for each
-character, in Ashita's `config\addons\xikeys`; on Windower once for all characters, in
-`addons\xikeys\data\settings.xml`, and kept when set before you log in too (on the character list or in the
-character creator). There is no settings window: every setting is a command. (The update check's on or
-off, `/xk update on | off`, is kept beside it on Ashita.)
+On or off is the only setting, on by default: `/xk on`, `/xk off`. There's no settings window.
+
+- **On Ashita** it's kept for each character, in `config\addons\xikeys` in your Ashita folder.
+- **On Windower** it's kept once for all characters, in `addons\xikeys\data\settings.xml`. You can also set it before
+  you log in, on the character list or in the character creator.
 
 ## Works with
 
@@ -92,27 +106,30 @@ off, `/xk update on | off`, is kept beside it on Ashita.)
   On Windower, add `lua load xihdui`, `lua load xiperf`, `lua load xiwide`, `lua load xirange`, `lua load ximap` and
   `lua load xikeys` to `Windower\scripts\init.txt`, in that order. imguiscale is Ashita only.
 <!-- /xirefined:load -->
-
-xikeys only reads which menu is open and presses the keypad's key, so it does not get in the way of other addons. Like
-every addon that changes the game, it's outside Square Enix's terms of service. Use at your own risk.
+- **Other addons:** xikeys only reads which menu is open and presses the keypad's key, so it doesn't get in their way.
 
 ## Troubleshooting
 
-- **A + hint still does nothing:** type `/xk` with the menu open. If it says it could not find the game's menus, the game
-  has been updated and xikeys needs to be.
-- **The game drops a quick press now and then:** it does with the keypad's keys too.
-- **Change View on the creator's name screen:** the game does not change the view there, with any keyboard.
-- **Windower says its DLL could not be loaded:** the zip's `xikeys-<version>-windower.dll` must be in
-  `addons\xikeys` beside `xikeys.lua`, the one of the same version. Extract the whole zip again.
-- **A problem to report:** type `/xk report`, open a
-  [new issue](https://github.com/xirefined/xikeys/issues/new/choose) and paste it (it's on the clipboard, and in
-  `addons\xikeys\report.txt`). It holds the versions, the menu open and the addons loaded, and no paths or names. On
-  Windower `//xk report` writes `addons\xikeys\data\report.txt`: attach that file.
+- **Nothing happens after loading it:** the folder must be `addons\xikeys`, not `addons\xikeys\xikeys` or
+  `addons\xikeys-main`. Move the files so `xikeys.lua` is directly in `addons\xikeys`.
+- **A + hint still does nothing:** type `/xk` with the menu open. If it says it could not find the game's menus, a
+  game update has moved them, and xikeys needs an update too. Please report it (below).
+- **The game misses a very quick press now and then:** it does with the keypad's keys too. Hold the key a moment
+  longer.
+- **Change View doesn't work on the creator's name screen:** the game doesn't change the view there, with any keyboard.
+- **Windower says its DLL could not be loaded:** `xikeys-<version>-windower.dll` from the zip must be in
+  `addons\xikeys`, beside `xikeys.lua`, and of the same version. Extract the whole zip again.
+- **To report a problem:** type `/xk report`, open a [new issue](https://github.com/xirefined/xikeys/issues/new/choose)
+  and paste it. It's on the clipboard, and in `addons\xikeys\report.txt`. On Windower, `//xk report` writes
+  `addons\xikeys\data\report.txt`: attach that file. The report holds the versions, the menu open and the addons
+  loaded, and no paths or names.
 
 ## Uninstall
 
-`/addon unload xikeys` (`//lua unload xikeys`), delete `addons\xikeys`, and remove the line from your Ashita script
-(`Windower\scripts\init.txt`).
+1. Type `/addon unload xikeys` (Windower: `//lua unload xikeys`).
+2. Delete `addons\xikeys`.
+3. Remove its line from your Ashita script (Windower: `scripts\init.txt`).
+4. Optional, on Ashita: delete `config\addons\xikeys` too. It holds your setting and the update check's on/off.
 
 ## Build it yourself
 
