@@ -16,16 +16,31 @@ form there too.
 
 ## Code
 
-**Using an AI assistant?** It reads [AGENTS.md](AGENTS.md) (Claude Code through CLAUDE.md; most others by themselves; else point it there).
+**Using an AI assistant?** It reads [AGENTS.md](AGENTS.md) (Claude Code through CLAUDE.md; most others by themselves;
+else point it there).
 
-- **The addon** is Lua: edit it in Ashita's folder or copy it there, then `/addon reload xikeys`. Most of it is shared
-  with the Windower build (`addon/xikeys/xk_app.lua`, `xikeys_core.lua`): `tools\install.ps1 -Windower <folder>` builds
-  that one's DLL (WSL with MinGW) and copies it, then `//lua reload xikeys`.
-- **Tests:** `bash tests/run.sh` (LuaJIT); `bash tools/ci.sh` builds the DLL too (MinGW). GitHub runs `tools/ci.sh` on
-  every push and pull request.
-- A pull request says what it fixes or does better and how it was checked, and adds its changelog lines in
-  `changes/<name>.md` ([how](changes/README.md)). It leaves the version and CHANGELOG.md alone (a release writes them;
-  GitHub refuses a pull request that touches either). AI-written code is accepted if it is stated and has been run.
+Open an issue before anything bigger than a fix, so no one's work is wasted. The maintainer reads every issue and pull
+request; a reply within a week is normal. How the code works, and where each part lives: [TECHNICAL.md](TECHNICAL.md).
+
+### Your first pull request
+
+1. Fork the repository on GitHub, clone your fork, and make a branch for your change.
+2. Install the tools, in Linux or WSL (Ubuntu): `sudo apt install luajit gcc-mingw-w64-i686 python3`.
+3. Run the tests: `bash tools/ci.sh`. It runs every check, and none needs the game.
+4. Make your change, and run them again.
+5. Try it in game: `.\tools\install.ps1 -Ashita <your Ashita folder>` runs the tests and copies xikeys into
+   `addons\xikeys` (`-Windower <folder>` for Windower, which also builds its DLL and tests it in Windower's own Lua).
+   Then `/addon reload xikeys`. `XIKEYS_ASHITA=<folder>` in `local.env` beside the README (not committed) saves typing
+   the folder.
+6. Say what changes for players in a small file of its own, `changes/<name>.md`: the changelog's lines as they should
+   read ([how](changes/README.md)). Lines only contributors care about start `- For contributors:`. Leave CHANGELOG.md
+   and the version alone: a release writes them, and a pull request that touches either is refused.
+7. Open a pull request saying what it fixes or does better, and how you checked it. GitHub runs the tests on it.
+
+For a change to the Lua alone, there's a quicker loop: edit the files in your game's `addons\xikeys` folder, type
+`/addon reload xikeys` (`//lua reload xikeys` on Windower), then copy the files back to your clone.
+
+AI-written code is accepted if it is stated and has been run.
 
 ## Releases
 
