@@ -83,7 +83,9 @@ Type `/xikeys` or `/xk` on Ashita, `//xikeys` or `//xk` on Windower.
 
 On or off is the only setting, on by default: `/xk on`, `/xk off`. There's no settings window.
 
-- **On Ashita** it's kept for each character, in `config\addons\xikeys` in your Ashita folder.
+- **On Ashita** it's kept for each character, in `config\addons\xikeys` in your Ashita folder. Before you log in (the
+  title screen, the character list, the creator) it has a setting of its own. A character with no setting yet starts
+  on, whatever you set before logging in.
 - **On Windower** it's kept once for all characters, in `addons\xikeys\data\settings.xml`. You can also set it before
   you log in, on the character list or in the character creator.
 

@@ -4,17 +4,12 @@ The guide for people is [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What it is
 
-An addon for [Ashita v4](https://www.ashitaxi.com/) and [Windower 4](https://www.windower.net/): the top row's + and 5 count as the numeric keypad's where the game asks for those. Ashita's build is Lua only; Windower's has a small DLL (it cannot read the game's memory otherwise). **No game file is changed.** Details:
-[TECHNICAL.md](TECHNICAL.md). One of the xirefined suite, whose mods work alone or together: xihdui, ximap, xirange, xiperf, xiwide, imguiscale, xikeys.
+xikeys, of the xirefined suite, for Ashita v4 and Windower 4. How it works and where each part lives: the Map in
+[TECHNICAL.md](TECHNICAL.md). **No game file is changed.**
 
-| Folder | Contents |
-|---|---|
-| `addon/xikeys/` | `xikeys_core.lua` (what counts where) and `xk_app.lua` (the rest of the logic): plain Lua 5.1, shared by both loaders; Ashita's entry `xikeys.lua` and its host `xk_host_ashita.lua` |
-| `windower/` | Windower's entry `xikeys/xikeys.lua`, its host `xk_host_windower.lua`, the DLL's declarations `xk_cdef.lua`; `MANIFEST`, the files Windower gets |
-| `dll/` | Windower's DLL: `xikeys.c`, `windower/lua_module.c` (the suite's generic Lua C module, as ximap's), `build.sh` (WSL, MinGW) |
-| `tests/`, `tools/` | the tests; installing (`install.ps1`), the checks GitHub runs (`ci.sh`), the version and changelog (`xiver.py`), the zips (`release.sh`) |
-| `changes/` | one file per change, its changelog lines, until a release gathers them (`changes/README.md`) |
-| `addon/xikeys/xireport.lua`, `addon/xikeys/xiupdate.lua`, `tests/test_xireport.lua`, `dll/xi_find.h`, `dll/xi_chain.c`, `tools/xiver.py`, `tools/test_xiver.py`, `.github/workflows/` (`checks.yml`, `prepare-release.yml`, `release.yml`) | shared, the same file in each repo that has it: change them in xihdui, then run `python tools/suite.py sync` there (xikeys hooks nothing, so `xi_chain.c` is kept but not built) |
+The suite's shared files (TECHNICAL.md's Invariants list them: `xireport.lua`, `xiupdate.lua`, `xi_find.h`,
+`xi_chain.c`, `xiver.py` and others, and the workflows) are changed only in xihdui, then copied here by
+`python tools/suite.py sync` there. xikeys hooks nothing, so `xi_chain.c` is kept but not built.
 
 ## Making a change
 

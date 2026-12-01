@@ -11,8 +11,8 @@ Bug reports, screenshots of something wrong, fixes and ideas are accepted.
 
 ## Bugs and ideas
 
-`/xk report` copies what a bug report needs; paste it into a [new issue](https://github.com/xirefined/xikeys/issues/new/choose). Ideas have a
-form there too.
+`/xk report` copies what a bug report needs; paste it into a [new issue](https://github.com/xirefined/xikeys/issues/new/choose). On Windower,
+`//xk report` writes it to `addons\xikeys\data\report.txt` instead: attach that file. Ideas have a form there too.
 
 ## Code
 
