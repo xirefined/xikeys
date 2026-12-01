@@ -2,6 +2,57 @@
 
 How it works, and how to build and release it. For installing and using xikeys, see the [README](README.md).
 
+## Map
+
+### Contents
+
+- [How it works](#how-it-works) says what counts as the keypad's key, where, and how each loader presses it.
+- [Checked in game](#checked-in-game) lists what was tested in game on each loader, and what was not.
+- [Build and install from source](#build-and-install-from-source) gives the install commands and the tests.
+- [Release](#release) says how the zips are packed and how a release is made on GitHub.
+
+### Codemap
+
+| File | Loader | What |
+|---|---|---|
+| `addon/xikeys/xikeys_core.lua` | both | what counts where, the keyboard's + (no game in it, so it is tested) |
+| `addon/xikeys/xk_app.lua` | both | the menu read from memory, each frame's look, the presses, the commands, the report's lines |
+| `addon/xikeys/xikeys.lua`, `xk_host_ashita.lua` | Ashita | its events and settings; memory through `ashita.memory`, the layout through ffi |
+| `addon/xikeys/xiupdate.lua`, `xireport.lua` | Ashita | the suite's update check and bug report |
+| `windower/xikeys/xikeys.lua`, `xk_host_windower.lua` | Windower | its events, `config` settings (`data\settings.xml`), `setkey` |
+| `windower/xikeys/xk_cdef.lua`, `dll/` | Windower | the DLL and its exports' declarations; `dll/xi_find.h` is the suite's search |
+| `windower/MANIFEST` | Windower | the files in Windower's zip and install, its DLL among them |
+| `dll/build.sh` | Windower | builds the DLL and `build/test_wmodule.exe` |
+| `dll/xi_chain.c` | | the suite's hook chain, kept in step with the others; xikeys hooks nothing and does not build it |
+| `tests/` | | the tests, listed in [Build and install from source](#build-and-install-from-source) |
+| `tools/install.ps1` | | checks, tests and installs for Ashita, Windower or both |
+| `tools/xiver.py`, `changes/`, `tools/release.sh` | | the version and changelog (a release gathers `changes/`), the zips |
+| `tools/ci.sh` | | the checks GitHub runs, none needing the game |
+| `.github/workflows/` | | `checks.yml` on every push and pull request; `prepare-release.yml` and `release.yml` make a release |
+
+Windower's Lua cannot read the game's memory, so on Windower a small DLL does. `dll/xikeys.c` holds the pattern
+search, a read, Windows' `VkKeyScan` and `MapVirtualKey`, and `GetAsyncKeyState`. The search is the suite's own
+(`dll/xi_find.h`, xihdui's, described in its `docs/PROTOCOL.md`). It looks only through the game's code, and takes a
+pattern only when it is there exactly once, as the menu's is. The DLL is a Lua C module (`dll/windower/lua_module.c`,
+ximap's module), loaded with `package.loadlib`. It is linked against Windower's `LuaCore.dll` through an import library
+made from `dll/windower/luacore.def` at build time, so nothing of Windower's is in the repository. Its one caller binds
+each export from its declaration in `xk_cdef.lua`. Ashita's build has no DLL.
+
+### Invariants
+
+- **Invariant:** one rule decides on both loaders. `core.wanted` in `xikeys_core.lua` says which keypad keys should be
+  down. Ashita applies it to the keyboard's state (`core.apply`), and Windower presses and lets go by it.
+- **Invariant:** the key pressed is never changed, and nothing is pressed for you. The keypad's key is down only while
+  the top row's key is down where it counts. On Windower it is let go as soon as that stops, on an error, and at unload.
+- **Invariant:** the files both loaders share are plain Lua 5.1, since Windower's Lua has no ffi and no LuaJIT. They
+  hold nothing of either loader's; each loader's host file answers for it. `tests/lua51_check.lua` reads every file
+  `windower/MANIFEST` lists for what only LuaJIT takes.
+- **Invariant:** the game's menu is found by its pattern (`app.MENU_PATTERN` in `xk_app.lua`), never by an address.
+  While it is not found, nothing counts and the keys are the game's.
+- **Invariant:** the suite's files are changed only in xihdui, whose `tools/suite.py` copies them here. They are
+  `dll/xi_chain.c`, `dll/xi_find.h`, `addon/xikeys/xiupdate.lua`, `addon/xikeys/xireport.lua`,
+  `tests/lua51_check.lua`, `tests/test_xireport.lua`, `tools/xiver.py`, `tools/test_xiver.py` and the three workflows.
+
 ## How it works
 
 The game reads the keyboard's state through DirectInput: 256 bytes, one a key, the top bit set while it is down. Ashita
@@ -38,29 +89,6 @@ update that changes the code around it leaves it not found for good.
 On Windower a key-up can go missing: a key let go while the game's window has no focus never reaches the `keyboard`
 event, which would leave the keypad's key held. So each frame a key xikeys has as down is checked against Windows'
 own state (`GetAsyncKeyState`, through the DLL); one Windows has had up for two frames running counts as up.
-
-## The files
-
-| File | Loader | What |
-|---|---|---|
-| `addon/xikeys/xikeys_core.lua` | both | what counts where, the keyboard's + (no game in it: tested) |
-| `addon/xikeys/xk_app.lua` | both | the menu read from memory, each frame's look, the presses, the commands, the report's lines |
-| `addon/xikeys/xikeys.lua`, `xk_host_ashita.lua` | Ashita | its events and settings; memory through `ashita.memory`, the layout through ffi |
-| `windower/xikeys/xikeys.lua`, `xk_host_windower.lua` | Windower | its events, `config` settings (`data\settings.xml`), `setkey` |
-| `windower/xikeys/xk_cdef.lua`, `dll/` | Windower | the DLL and its exports' declarations; `dll/xi_find.h` is the suite's search |
-| `tools/xiver.py`, `changes/`, `tools/release.sh` | | the version and changelog (a release gathers `changes/`), the zips |
-| `tools/ci.sh` | | the checks GitHub runs, none needing the game |
-
-The shared files are plain Lua 5.1 (Windower's Lua has no ffi and no LuaJIT): `tests/lua51_check.lua` reads every file
-`windower/MANIFEST` lists for what only LuaJIT takes.
-
-Windower's Lua cannot read the game's memory, so on Windower a small DLL does (`dll/xikeys.c`: the pattern search, a
-read, Windows' `VkKeyScan` and `MapVirtualKey`, and `GetAsyncKeyState`). The search is the suite's own (`dll/xi_find.h`, xihdui's, described
-in its `docs/PROTOCOL.md`): it looks only through the game's code and takes a pattern only when it is there exactly once,
-as the menu's is. It is a Lua C module (`dll/windower/lua_module.c`, ximap's module)
-linked against Windower's `LuaCore.dll` through an import library made from `dll/windower/luacore.def` at build time
-(nothing of Windower's is in the repository), loaded with `package.loadlib`. Its one caller binds each export from its
-declaration in `xk_cdef.lua`. Ashita's build has no DLL.
 
 ## Checked in game
 
