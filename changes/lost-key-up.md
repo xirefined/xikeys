@@ -1,0 +1,1 @@
+- On Windower, a held + is never cut short by Windows failing to see the game's keys: a key-up lost while the game's window was away is caught by the window leaving, or by Windows' own key state once that has seen the key down. `//xk report` says what each has seen.

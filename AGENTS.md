@@ -55,7 +55,7 @@ run's files with another. Set `XIKEYS_WINDOWER` in `local.env` and a plain run d
 - A key only ever counts as another where the game has a menu open that asks for it; never while a line is typed, but for the
   creator's name screen (TECHNICAL.md has the table). A new place: look up its menu's name in game, add it to the tests.
 - Anything that fails leaves the keys as the game has them, and a key xikeys holds is always let go (Windower: on
-  unload, off, and when Windows has the key up).
+  unload, off, and when Windows has the key up or the game's window loses focus).
 - On Windower a test cannot press the top row's key: `setkey` presses never reach Windower's `keyboard` event. Check
   there what can be (menus read, `//xk status`, `setkey numpad+` itself), and ask a person to press = for the rest.
 

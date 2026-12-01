@@ -13,6 +13,7 @@ cdef.text = [[
     int xk_vk_scan(int ch);
     unsigned xk_map_vk(unsigned code, unsigned type);
     int xk_key_down(int vk);
+    int xk_focused(void);
     unsigned xk_test_find(const char* pat, const void* in, int len);
 ]];
 

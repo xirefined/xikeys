@@ -31,7 +31,7 @@ How it works, and how to build and release it. For installing and using xikeys, 
 | `.github/workflows/` | | `checks.yml` on every push and pull request; `prepare-release.yml` and `release.yml` make a release |
 
 Windower's Lua cannot read the game's memory, so on Windower a small DLL does. `dll/xikeys.c` holds the pattern
-search, a read, Windows' `VkKeyScan` and `MapVirtualKey`, and `GetAsyncKeyState`. The search is the suite's own
+search, a read, Windows' `VkKeyScan` and `MapVirtualKey`, `GetAsyncKeyState` and `GetForegroundWindow`. The search is the suite's own
 (`dll/xi_find.h`, xihdui's, described in its `docs/PROTOCOL.md`). It looks only through the game's code, and takes a
 pattern only when it is there exactly once, as the menu's is. The DLL is a Lua C module (`dll/windower/lua_module.c`,
 ximap's module), loaded with `package.loadlib`. It is linked against Windower's `LuaCore.dll` through an import library
@@ -87,8 +87,16 @@ If the pattern is not found, nothing counts and the keys are the game's. It is l
 update that changes the code around it leaves it not found for good.
 
 On Windower a key-up can go missing: a key let go while the game's window has no focus never reaches the `keyboard`
-event, which would leave the keypad's key held. So each frame a key xikeys has as down is checked against Windows'
-own state (`GetAsyncKeyState`, through the DLL); one Windows has had up for two frames running counts as up.
+event, which would leave the keypad's key held. Each frame, two signs of one are looked at, through the DLL:
+
+- the window in front is not the game's (`GetForegroundWindow`): every key xikeys has as down counts as up;
+- Windows has had a key up for two frames running (`GetAsyncKeyState`): that key counts as up.
+
+Either could be blind to the game, and a blind one would cut every press short (`GetAsyncKeyState` saw no key in game
+on Ashita, in another addon of the suite; on Windower it is not measured). So each is trusted only once it has seen
+the game: the window, once the game's has been in front since loading; a key's state, once Windows has had that key
+down during the press. A blind call is never trusted, and the other still catches a lost key-up. `//xk report` says
+what each has seen (`Windows saw N presses down; the game's window seen in front: true`).
 
 ## Checked in game
 
@@ -111,8 +119,10 @@ off` and `on` are kept in `data\settings.xml` (for all characters: `config.save(
 2026-11-30), and reloads (its own, and the suite's others') leave it working with no
 errors and no key held. Windower's `keyboard` event does not hear keys pressed with `setkey`, so a test cannot press
 the top row's = there: that was checked by hand on 1.1.0 (= in the item list opens Sort, and the keypad's + is let go
-after). Not checked on Windower in game: the creator's 5 and name screen, typing, a layout whose + needs Shift, and a
-key-up lost to a focus change (the stand-in test covers them).
+after). That was before the lost key-up check came in (1.1.0.2), and no real = has been pressed on Windower since: a
+held = and quick presses with the frame rate uncapped are not checked there. Not checked on Windower in game either:
+the creator's 5 and name screen, typing, a layout whose + needs Shift, and a key-up lost to a focus change (the
+stand-in test covers them).
 
 ## Build and install from source
 

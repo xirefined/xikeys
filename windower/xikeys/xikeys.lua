@@ -66,13 +66,33 @@ windower.register_event('keyboard', function (dik, down)
 end);
 
 -- A key-up Windower never passed on (the game's window lost focus while the key was down) would leave the keypad's key
--- held: a key still down here that Windows has had up for two frames running counts as up.
-local up_for = {};
+-- held. Two signs of one, each trusted only once it has shown it can see the game, since a Windows call blind to it
+-- would otherwise cut every press short (GetAsyncKeyState saw no key in game on Ashita, in another of the suite's
+-- addons; whether it does on Windower is not measured):
+--   the window in front is not the game's: every key here counts as up (no key-up comes while it is away). Trusted
+--     once the game's has been seen in front since loading.
+--   Windows has had the key up for two frames running: it counts as up. Trusted for a key once Windows has had it
+--     down during this press.
+local up_for, seen_down, seen_focus = {}, {}, false;
+local seen_presses = 0;                           -- (presses Windows was seen to have down: for //xk report)
 local function lost_ups()
+    local f = host.focused();
+    if (f == true) then seen_focus = true; end
+    if (f == false and seen_focus) then
+        for k, v in pairs(keys) do if (v >= 0x80) then keys[k] = 0; end end
+        up_for, seen_down = {}, {};
+        return;
+    end
     for k, v in pairs(keys) do
-        if (v >= 0x80 and host.key_up(k)) then
+        local d = nil;
+        if (v >= 0x80) then d = host.key_down(k); end
+        if (v < 0x80) then up_for[k], seen_down[k] = nil, nil;
+        elseif (d == true) then
+            if (not seen_down[k]) then seen_presses = seen_presses + 1; end
+            seen_down[k], up_for[k] = true, nil;
+        elseif (d == false and seen_down[k]) then
             up_for[k] = (up_for[k] or 0) + 1;
-            if (up_for[k] >= 2) then keys[k] = 0; up_for[k] = nil; end
+            if (up_for[k] >= 2) then keys[k], up_for[k], seen_down[k] = 0, nil, nil; end
         else
             up_for[k] = nil;
         end
@@ -98,6 +118,8 @@ windower.register_event('addon command', function (...)
         f:write(host.why and ('DLL: ' .. host.why) or ('DLL: xikeys-' .. _addon.version .. '-windower.dll loaded'), '\n');
         for _, l in ipairs(A.report_lines()) do f:write(l, '\n'); end
         f:write(('held: numpad+ %s, numpad5 %s\n'):format(tostring(held.plus), tostring(held.five)));
+        -- (whether the two signs of a lost key-up can see the game here: GetAsyncKeyState's and the window in front)
+        f:write(('Windows saw %d presses down; the game\'s window seen in front: %s\n'):format(seen_presses, tostring(seen_focus)));
         f:close();
         say('What a bug report needs is in Windower\\addons\\xikeys\\data\\report.txt (no names in it). Attach it to the issue.');
         return;

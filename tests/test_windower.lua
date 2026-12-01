@@ -18,6 +18,8 @@ local menu_text = ''
 local function set_menu(name) menu_text = name == '' and '' or ('menu    ' .. name) end
 local layout = { vk = 0x1BB, sc = 0x0D }        -- (US: + is Shift and =, scan code 0x0D)
 local phys = {}                                 -- (the keys as Windows has them: what GetAsyncKeyState says)
+local focus = true                              -- (the game's window in front: what GetForegroundWindow says)
+local blind = { keys = false, focus = false }   -- (a Windows call that never sees the game: always up, never in front)
 local unpacked = true                           -- (false: the game's code not unpacked yet, the pattern not there)
 
 -- the DLL's module: bind gives each export as a Lua function, buf a table indexed from 0
@@ -43,7 +45,8 @@ local function module()
                 if ty == 1 then return 0x100 + code end   -- (scan code to a stand-in virtual key)
                 return code == layout.vk % 256 and layout.sc or 0
             end end
-            if name == 'xk_key_down' then return function (vk) return phys[vk - 0x100] and 1 or 0 end end
+            if name == 'xk_key_down' then return function (vk) return (not blind.keys and phys[vk - 0x100]) and 1 or 0 end end
+            if name == 'xk_focused' then return function () return (not blind.focus and focus) and 1 or 0 end end
             if name == 'xk_test_find' then return function () return 0 end end
             return nil
         end,
@@ -96,8 +99,9 @@ end
 load_addon()
 check(_addon.name == 'xikeys' and _addon.commands[2] == 'xk', 'the addon names itself and //xk')
 check(loaded_from == addon_path .. 'xikeys-' .. _addon.version .. '-windower.dll', 'its DLL, by its version, beside it: ' .. tostring(loaded_from))
-for _, e in ipairs({ 'xk_mem_find', 'xk_mem_read', 'xk_vk_scan', 'xk_map_vk', 'xk_key_down' }) do check(bound[e] ~= nil, 'bound: ' .. e) end
-check(bound.xk_mem_find == 'usi' and bound.xk_mem_read == 'iipi' and bound.xk_vk_scan == 'ii' and bound.xk_map_vk == 'uii' and bound.xk_key_down == 'ii', 'their signatures from xk_cdef')
+for _, e in ipairs({ 'xk_mem_find', 'xk_mem_read', 'xk_vk_scan', 'xk_map_vk', 'xk_key_down', 'xk_focused' }) do check(bound[e] ~= nil, 'bound: ' .. e) end
+check(bound.xk_mem_find == 'usi' and bound.xk_mem_read == 'iipi' and bound.xk_vk_scan == 'ii' and bound.xk_map_vk == 'uii' and bound.xk_key_down == 'ii'
+    and bound.xk_focused == 'i', 'their signatures from xk_cdef')
 check(#said == 0, 'nothing said on load: ' .. last_said())
 
 -- no menu: the top row's + is the game's
@@ -127,6 +131,18 @@ frame(); check(cmds() == 'setkey numpad+ up', '... two frames up: let go')
 key(0x0D, true); check(cmds() == 'setkey numpad+ down', '... pressed again: held again')
 phys[0x0D] = false; frame(); phys[0x0D] = true; frame(); frame(); check(cmds() == '', 'up for one frame only: still held')
 key(0x0D, false); cmds()
+-- the game's window no longer in front while + is down: let go at the next frame, its key-up never needed
+key(0x0D, true); cmds(); frame(); focus = false; frame(); check(cmds() == 'setkey numpad+ up', 'the game\'s window left: let go')
+focus = true; frame(); check(cmds() == '', '... back in front, the key still up here: nothing')
+key(0x0D, false); key(0x0D, true); check(cmds() == 'setkey numpad+ down', '... pressed again: held again')
+key(0x0D, false); cmds()
+-- GetAsyncKeyState blind to the game (it never says down): a held + is never cut short by it
+blind.keys = true
+key(0x0D, true); cmds(); for _ = 1, 60 do frame() end; check(cmds() == '', 'GetAsyncKeyState blind: held for 60 frames, still held')
+key(0x0D, false); check(cmds() == 'setkey numpad+ up', '... let go with its own key-up')
+-- ... and a key-up lost then is still caught by the window leaving
+key(0x0D, true); cmds(); focus = false; frame(); check(cmds() == 'setkey numpad+ up', '... its key-up lost as the window left: let go')
+focus = true; blind.keys = false; frame(); cmds()
 
 -- typing in the chat line: + is a letter
 set_menu('inline'); info.chat_open = true; frame()
@@ -165,11 +181,12 @@ local date = os.date; os.date = function () return '23:59:59' end
 said = {}; events['addon command']('status'); os.date = date
 check(said[1] == ('[xikeys] xikeys %s running, loaded at %s.'):format(_addon.version, loaded_at), '//xk status: the build and when it loaded first: ' .. tostring(said[1]))
 check(#said == 5 and said[3]:find('menu "inventor"', 1, true) and said[2]:find('key 0x0D', 1, true), '//xk status: ' .. table.concat(said, ' / '))
-check(said[2]:find('presses 7', 1, true), '... the presses counted (7 so far): ' .. said[2])
+check(said[2]:find('presses 11', 1, true), '... the presses counted (11 so far): ' .. said[2])
 events['addon command']('nonsense'); check(last_said():find('"nonsense" is not one of its commands', 1, true), 'a mistyped command is refused')
 events['addon command']('report')
 local f = io.open(addon_path .. 'data/report.txt'); local rep = f and f:read('*a') or ''; if f then f:close() end
 check(rep:find('xikeys ' .. _addon.version .. ' on Windower 4', 1, true) and rep:find('DLL: xikeys', 1, true) and rep:find('the game\'s menu: found', 1, true), '//xk report writes data\\report.txt')
+check(rep:find('Windows saw %d+ presses down; the game\'s window seen in front: true'), '... and whether Windows sees the game\'s keys and window: ' .. rep)
 check(last_said():find('report.txt', 1, true), '... and says where')
 
 -- unload while held: let go
@@ -205,6 +222,11 @@ check(said[1] and said[1]:find('DLL could not be loaded', 1, true), 'no DLL: sai
 key(0x0D, true); key(0x0D, false); check(cmds() == '', 'no DLL: nothing pressed')
 events['addon command'](); check(last_said():find('could not find the game\'s menus', 1, true), 'no DLL: //xk says the menus are not found')
 dll_present = true
+
+-- GetForegroundWindow blind (never the game's, from the start): not trusted, so it never lets go of a held +
+blind.focus = true; load_addon(); set_menu('inventor'); frame()
+key(0x0D, true); cmds(); for _ = 1, 60 do frame() end; check(cmds() == '', 'never seen in front: held for 60 frames, still held')
+key(0x0D, false); cmds(); blind.focus = false
 
 os.execute(('rm -rf %s'):format(addon_path))
 io.write(('test_windower.lua: %d checks, %d failed\n'):format(n, fails))

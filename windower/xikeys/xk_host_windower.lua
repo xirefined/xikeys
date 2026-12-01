@@ -41,12 +41,15 @@ end
 function H.typing() local i = windower.ffxi.get_info(); return i ~= nil and i.chat_open == true; end
 function H.vk_scan(ch) if (lib == nil) then return nil; end return lib.xk_vk_scan(ch); end
 function H.map_vk(code) if (lib == nil) then return nil; end return lib.xk_map_vk(code, 0); end
--- whether Windows has the key with that DirectInput number up (false when it cannot tell)
-function H.key_up(dik)
-    if (lib == nil) then return false; end
+-- whether Windows has the key with that DirectInput number down: true, false, or nil when it cannot tell
+function H.key_down(dik)
+    if (lib == nil) then return nil; end
     local vk = lib.xk_map_vk(dik, 1);               -- (MAPVK_VSC_TO_VK)
-    return vk > 0 and lib.xk_key_down(vk) == 0;
+    if (vk <= 0) then return nil; end
+    return lib.xk_key_down(vk) ~= 0;
 end
+-- whether the window in front is the game's: true, false, or nil when it cannot tell
+function H.focused() if (lib == nil) then return nil; end return lib.xk_focused() ~= 0; end
 
 -- the keypad's keys, by Windower's names for them (its setkey command)
 H.PAD = { plus = 'numpad+', five = 'numpad5' };
