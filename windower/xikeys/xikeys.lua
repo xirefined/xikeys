@@ -115,8 +115,9 @@ windower.register_event('addon command', function (...)
         local f = io.open(windower.addon_path .. 'data/report.txt', 'w');
         if (f == nil) then say('Could not write data\\report.txt.'); return; end
         f:write(('xikeys %s on Windower 4\n'):format(_addon.version));
-        f:write(host.why and ('DLL: ' .. host.why) or ('DLL: xikeys-' .. _addon.version .. '-windower.dll loaded'), '\n');
-        for _, l in ipairs(A.report_lines()) do f:write(l, '\n'); end
+        -- (every line with its paths cut to file names: a caught error starts with its file's, which can hold a name)
+        f:write(xapp.scrub(host.why and ('DLL: ' .. host.why) or ('DLL: xikeys-' .. _addon.version .. '-windower.dll loaded')), '\n');
+        for _, l in ipairs(A.report_lines()) do f:write(xapp.scrub(l), '\n'); end
         f:write(('held: numpad+ %s, numpad5 %s\n'):format(tostring(held.plus), tostring(held.five)));
         -- (whether the two signs of a lost key-up can see the game here: GetAsyncKeyState's and the window in front)
         f:write(('Windows saw %d presses down; the game\'s window seen in front: %s\n'):format(seen_presses, tostring(seen_focus)));

@@ -21,6 +21,7 @@ local phys = {}                                 -- (the keys as Windows has them
 local focus = true                              -- (the game's window in front: what GetForegroundWindow says)
 local blind = { keys = false, focus = false }   -- (a Windows call that never sees the game: always up, never in front)
 local unpacked = true                           -- (false: the game's code not unpacked yet, the pattern not there)
+local read_error = nil                          -- (an error the memory read throws, as a caught Lua error reads)
 
 -- the DLL's module: bind gives each export as a Lua function, buf a table indexed from 0
 local bound = {}
@@ -33,6 +34,7 @@ local function module()
             bound[name] = sig
             if name == 'xk_mem_find' then return function (pat, off) return unpacked and pat == '8B480C85C974??8B510885D274??3B05' and 0x1000 + off or 0 end end
             if name == 'xk_mem_read' then return function (a, out, k)
+                if read_error then error(read_error, 0) end
                 if a >= 0x4046 and a < 0x4046 + 16 then
                     for i = 0, k - 1 do local ch = menu_text:byte(a - 0x4046 + i + 1); out[i] = ch or 0 end
                     return 1
@@ -189,6 +191,23 @@ local f = io.open(addon_path .. 'data/report.txt'); local rep = f and f:read('*a
 check(rep:find('xikeys ' .. _addon.version .. ' on Windower 4', 1, true) and rep:find('DLL: xikeys', 1, true) and rep:find('the game\'s menu: found', 1, true), '//xk report writes data\\report.txt')
 check(rep:find('Windows saw %d+ presses down; the game\'s window seen in front: true'), '... and whether Windows sees the game\'s keys and window: ' .. rep)
 check(last_said():find('report.txt', 1, true), '... and says where')
+
+-- the report holds no path: a caught error starts with its file's, which can hold the Windows user's name
+read_error = [[C:\Users\John Smith\Windower\addons\xikeys\xk_app.lua:51: attempt to index a nil value]]
+frame(); read_error = nil
+events['addon command']('report')
+f = io.open(addon_path .. 'data/report.txt'); rep = f and f:read('*a') or ''; if f then f:close() end
+check(rep:find('failed: xk_app.lua:51: attempt to index a nil value', 1, true) and not rep:find('John', 1, true) and not rep:find('Users', 1, true),
+    '//xk report: a caught error\'s path cut to its file\'s name: ' .. rep)
+frame()
+local scrub = require('xk_app').scrub
+for _, c in ipairs({
+    { [[...ers\John Smith\Windower\addons\xikeys\xk_app.lua:51: boom]], 'xk_app.lua:51: boom' },   -- (Lua 5.1's cut-down path)
+    { [[\\server\share\bob\x.lua:3: y]], 'x.lua:3: y' },
+    { [[no file 'D:/Win dower/addons/x.lua'; no file 'E:\a\b\']], [[no file 'x.lua'; no file '<path>']] },
+    { [[the keys are as the game has them...]], [[the keys are as the game has them...]] },
+    { [[menu "inventor"; +: true, 5: false]], [[menu "inventor"; +: true, 5: false]] },
+}) do check(scrub(c[1]) == c[2], 'scrub: ' .. c[1] .. ' -> ' .. scrub(c[1])) end
 
 -- unload while held: let go
 key(0x0D, true); cmds(); events['unload'](); check(cmds() == 'setkey numpad+ up', 'unloaded while held: let go')

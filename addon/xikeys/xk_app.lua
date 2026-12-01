@@ -24,6 +24,39 @@ app.MENU_PATTERN, app.MENU_OFF = '8B480C85C974??8B510885D274??3B05', 16;
 app.RETRY = 120;                                    -- (frames between looks for it while it is not found, and at the
                                                     -- keyboard's layout: about 2 s)
 
+-- A line with every path in it cut to its last part, a file's name ('xk_app.lua:51: ...'): a caught Lua error starts
+-- with its file's path, which can hold the Windows user's name. Lua 5.1 cuts a long one from the front ('...me\addons\
+-- xikeys\xk_app.lua'). Windower's report goes through this; Ashita's through the suite's xireport.scrub.
+local HEADS = { '%a:[\\/]', '\\\\', '%.%.%.' };   -- (a drive, a share, Lua's cut-down path)
+function app.scrub(s)
+    s = tostring(s);
+    local out, at = {}, 1;
+    while true do
+        local i, j;
+        for _, h in ipairs(HEADS) do
+            local a, b = s:find(h, at);
+            if (a ~= nil and (i == nil or a < i)) then i, j = a, b; end
+        end
+        if (i == nil) then break; end
+        -- (its folders, spaces allowed, up to what a path cannot hold; then its last part)
+        local e, dirs = j, 0;
+        while true do
+            local _, n = s:find('^[^\\/:*?"<>|\'\n;,]*[\\/]', e + 1);
+            if (n == nil) then break; end
+            e, dirs = n, dirs + 1;
+        end
+        local _, n = s:find('^[^\\/:*?"<>|\'\n;,%s]*', e + 1);
+        if (dirs == 0 and s:sub(i, j) == '...') then      -- (three dots, not a path)
+            out[#out + 1] = s:sub(at, j); at = j + 1;
+        else
+            local last = s:sub(e + 1, n);
+            out[#out + 1] = s:sub(at, i - 1) .. (last ~= '' and last or '<path>'); at = n + 1;
+        end
+    end
+    out[#out + 1] = s:sub(at);
+    return table.concat(out);
+end
+
 function app.new(host, s)
     local A = { s = s, st = { menu = '', typing = false, plus = false, five = false, plus_key = core.US_PLUS,
                               shifted = false, presses = 0, down = false, failed = nil } };
