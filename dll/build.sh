@@ -2,8 +2,8 @@
 # Builds Windower 4's DLL, build/xikeys-<version>-windower.dll (32-bit, for FFXI): dll/xikeys.c as a Lua C module
 # (windower/lua_module.c) calling Lua through Windower's LuaCore.dll, by an import library made from windower/luacore.def;
 # and build/test_wmodule.exe, which runs it in Windower's own Lua outside the game. Ashita's build has no DLL.
-# Run in WSL (MinGW): ./build.sh [<version>] (by default addon/xikeys/xikeys.lua's). Warnings are errors (-Werror), here
-# and in CI (.github/workflows/checks.yml).
+# Run in WSL (MinGW): ./build.sh [<version>] (by default the committed one, addon/xikeys/xikeys.lua's; tools\install.ps1
+# gives it the build's, tools/xiver.py build). Warnings are errors (-Werror), here and in CI (tools/ci.sh).
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
 v="${1:-$(sed -n "s/^addon.version *= *'\([^']*\)'.*/\1/p" "$here/../addon/xikeys/xikeys.lua")}"

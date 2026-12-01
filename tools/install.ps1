@@ -17,10 +17,11 @@ if (-not $Ashita -and (Test-Path $local)) {
 }
 $toAshita = $Windower -eq '' -or $both
 if ($toAshita -and -not $Ashita) { throw 'no Ashita folder: pass -Ashita <folder>, or set XIKEYS_ASHITA (in local.env or the environment)' }
-$lua = "$root\addon\xikeys\xikeys.lua"
-$version = (Select-String -Path $lua -Pattern "addon.version\s*=\s*'([^']+)'").Matches[0].Groups[1].Value
-$wversion = (Select-String -Path "$root\windower\xikeys\xikeys.lua" -Pattern "_addon.version\s*=\s*'([^']+)'").Matches[0].Groups[1].Value
-if ($version -ne $wversion) { throw "the versions differ: Ashita's $version, Windower's $wversion" }
+# (this checkout's build: the release, or between releases the release and a fourth number from git, never committed:
+# tools\xiver.py build, which also checks both entries agree. It names the DLL and goes into the copies installed)
+$xiver = Join-Path $root 'tools\xiver.py'
+$version = "$(python -I $xiver build)".Trim()
+if ($LASTEXITCODE -or -not $version) { throw 'tools\xiver.py build failed (it needs Python 3, and git for a build number)' }
 Push-Location "$root\tests"
 try {
     foreach ($d in 'addon', 'windower') {
@@ -40,6 +41,8 @@ if ($toAshita) {
     foreach ($f in 'xikeys.lua', 'xikeys_core.lua', 'xk_app.lua', 'xk_host_ashita.lua', 'xiupdate.lua', 'xireport.lua') {
         Copy-Item "$root\addon\xikeys\$f" $dest -Force
     }
+    python -I $xiver stamp $version (Join-Path $dest 'xikeys.lua')   # (the copy's version: this build's)
+    if ($LASTEXITCODE) { throw 'tools\xiver.py stamp failed' }
     "xikeys $version installed in $dest"
 }
 if ($Windower -ne '') {
@@ -63,6 +66,8 @@ if ($Windower -ne '') {
         if ($p -like '*.dll' -and (Test-Path $to) -and (Get-FileHash $to).Hash -eq (Get-FileHash (Join-Path $root $p)).Hash) { continue }
         Copy-Item (Join-Path $root $p) $to -Force
     }
+    python -I $xiver stamp $version (Join-Path $dest 'xikeys.lua')
+    if ($LASTEXITCODE) { throw 'tools\xiver.py stamp failed' }
     # (other versions' DLLs: one Windower still has loaded cannot be deleted, and is the next install's to delete)
     foreach ($old in Get-ChildItem $dest -Filter 'xikeys-*-windower.dll') {
         if ($old.Name -ne "xikeys-$version-windower.dll") { try { Remove-Item $old.FullName -Force -ErrorAction Stop } catch {} }

@@ -134,14 +134,14 @@ On or off is the only setting, on by default: `/xk on`, `/xk off`. There's no se
 ## Build it yourself
 
 In Linux or WSL (Ubuntu: `sudo apt install luajit gcc-mingw-w64-i686 python3`), from a clone at a release tag (main
-carries a build number between releases, and the packer refuses it):
+holds changes waiting for the next release, and the packer refuses it):
 
 ```bash
 git checkout v<version>
 bash tools/release.sh       # tests, Windower's DLL, then build/release/xikeys-<version>.zip and -windower.zip
 ```
 
-`bash tools/release.sh check` runs every test and builds the DLL; none needs the game. One more test runs the DLL in
+`bash tools/ci.sh` runs every test and builds the DLL; none needs the game. One more test runs the DLL in
 Windower's own Lua, on Windows: `tools\install.ps1 -Windower <Windower folder>` runs it before it installs. GitHub
 builds each release's zips the same way from its tag (`.github/workflows/release.yml`). More:
 [TECHNICAL.md](TECHNICAL.md#build-and-install-from-source).

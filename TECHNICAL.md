@@ -48,7 +48,8 @@ own state (`GetAsyncKeyState`, through the DLL); one Windows has had up for two 
 | `addon/xikeys/xikeys.lua`, `xk_host_ashita.lua` | Ashita | its events and settings; memory through `ashita.memory`, the layout through ffi |
 | `windower/xikeys/xikeys.lua`, `xk_host_windower.lua` | Windower | its events, `config` settings (`data\settings.xml`), `setkey` |
 | `windower/xikeys/xk_cdef.lua`, `dll/` | Windower | the DLL and its exports' declarations; `dll/xi_find.h` is the suite's search |
-| `tools/version.py`, `tools/release.sh` | | the version and changelog, the release step, the zips |
+| `tools/xiver.py`, `changes/`, `tools/release.sh` | | the version and changelog (a release gathers `changes/`), the zips |
+| `tools/ci.sh` | | the checks GitHub runs, none needing the game |
 
 The shared files are plain Lua 5.1 (Windower's Lua has no ffi and no LuaJIT): `tests/lua51_check.lua` reads every file
 `windower/MANIFEST` lists for what only LuaJIT takes.
@@ -97,7 +98,9 @@ Checks the Lua (LuaJIT, in WSL), runs the tests and copies it to `addons\xikeys`
 `XIKEYS_ASHITA=<folder>`. For Windower it first builds the DLL in WSL with MinGW (`dll/build.sh`, into `build\`), runs
 it through Windower's own Lua outside the game (`build\test_wmodule.exe` with `tests\test_wmodule.lua`, when the folder
 has `plugins\LuaCore.dll`), then copies the files `windower\MANIFEST` lists. A DLL of the same version that is already
-there is left alone (Windower keeps a loaded one open).
+there is left alone (Windower keeps a loaded one open). The version it installs is this checkout's build
+(`tools\xiver.py build`: the release, or between releases the release and a fourth number from git, 1.2.0.7): the DLL
+is named with it and it is written into the copies installed, never into the repo's files.
 
 | Test | What |
 |---|---|
@@ -106,30 +109,32 @@ there is left alone (Windower keeps a loaded one open).
 | `tests/test_windower.lua` | Windower's entry on a stand-in Windower and DLL: `setkey` pressed and let go, a lost key-up, every command, the settings, no DLL |
 | `tests/lua51_check.lua` | Windower's files: plain Lua 5.1 |
 | `tests/test_xireport.lua` | the suite's bug report (a shared file) |
-| `tools/test_version.py` | the version tool: build numbers, the release step, what may be packed (Python 3) |
+| `tools/test_xiver.py` | the version tool (a shared file): build numbers, the release made in the files, what may be packed, a pull request's rules (Python 3, git) |
 | `tests/test_wmodule.lua` | the DLL in Windower's own Lua (Windows, with Windower) |
 
-`bash tests/run.sh` runs all but the last; `bash tools/release.sh check` runs them and builds the DLL too (warnings are
-errors). GitHub runs both on every push and pull request.
+`bash tests/run.sh` runs the Lua tests; `bash tools/ci.sh` runs them, builds the DLL (warnings are errors) and refuses
+files that must not be shared. GitHub runs `tools/ci.sh`, `tools/test_xiver.py` and `python3 tools/xiver.py check` on
+every push and pull request (`.github/workflows/checks.yml`), and `tools/xiver.py pr` on a pull request: it may not
+set a version or edit CHANGELOG.md.
 
 ## Release
 
 How versions and releases work: [CONTRIBUTING.md](https://github.com/xirefined/xikeys/blob/main/CONTRIBUTING.md#releases).
+A release is made on GitHub (Actions, "prepare release": `.github/workflows/prepare-release.yml`); `tools/xiver.py`
+(the same file in every xirefined repo) does the version and the changelog: `current`, `build`, `pending`, `release X`
+(the `changes/` files gathered into CHANGELOG.md as `## X (date)`, X set in both entries), `check`.
 
 ```
-bash tools/release.sh release [--minor | --major | --version X]
 bash tools/release.sh
 ```
 
-The first makes the release (the changelog's section, the version in both entries, the checks, a commit and a local
-tag `vX`). The second packs two zips in `build/release/`: `xikeys-<version>.zip`
-(Ashita's: `addons/xikeys/`, the addon, `LICENSE`, the documents) and `xikeys-<version>-windower.zip` (Windower's: the
-files `windower/MANIFEST` lists, its DLL among them, and the same documents). It packs only a release (three numbers)
-with nothing left under `## Unreleased`.
+packs two zips in `build/release/`: `xikeys-<version>.zip` (Ashita's: `addons/xikeys/`, the addon, `LICENSE`, the
+documents) and `xikeys-<version>-windower.zip` (Windower's: the files `windower/MANIFEST` lists, its DLL among them,
+and the same documents), after the checks. It packs only a release as made (`tools/xiver.py packable`: nothing waiting
+in `changes/`, the changelog's newest section this version's).
 
-Pushing the tag makes the GitHub release: `git push origin vX`, the tag on its own (GitHub starts no workflow when more
-than three tags are pushed at once). The tag runs `.github/workflows/release.yml` (the same file in every xirefined
-repo) on GitHub's Ubuntu runner: it runs `tools/release.sh`, checks every zip is that version's, writes
-`SHA256SUMS.txt`, and creates the release "xikeys X", its notes the `## X (date)` section of CHANGELOG.md and the
-SHA-256s, with the zips and `SHA256SUMS.txt` attached. It is marked a pre-release while the workflow's `PRERELEASE` is
-`'true'`.
+"prepare release" runs it on the release it makes, then pushes the commit `X: release` and its tag `vX`;
+`.github/workflows/release.yml` (the same file in every xirefined repo) runs it again from the tag on GitHub's Ubuntu
+runner, checks every zip is that version's, writes `SHA256SUMS.txt`, and creates the release "xikeys X", its notes the
+`## X (date)` section of CHANGELOG.md and the SHA-256s, with the zips and `SHA256SUMS.txt` attached. It is marked a
+pre-release while the workflow's `PRERELEASE` is `'true'`.
