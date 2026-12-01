@@ -21,8 +21,8 @@ game's "-" works from both, which is why the menu opens.) xikeys makes the top r
 | **5** | Character creator, every screen but the name | Changes the view |
 
 - **One press is one press** of the key the game listens for. Nothing is pressed for you.
-- **Only where it counts:** not while you type (a + in chat is a +), and not with no menu open. The keys keep what
-  they do everywhere else.
+- **Only where it counts:** not while you type (a + in chat is a +; on Ashita, in another addon's text box too), and
+  not with no menu open. The keys keep what they do everywhere else.
 - **Your numeric keypad**, if you have one, works as before.
 - **Any keyboard layout:** xikeys finds the + on the layout the game's window uses (a German keyboard's is in a
   different place from a US one's), and follows a switch to another (Alt+Shift) within about 2 seconds.

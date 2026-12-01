@@ -3,7 +3,9 @@
 * entry (Ashita's xikeys.lua, Windower's windower/xikeys/xikeys.lua) hands it a host with what only that loader can do:
 *   host.find(pat, off)        the address of pat in FFXiMain.dll (hex, ?? any), plus off; 0 none
 *   host.u32(addr), host.str(addr, n)   the game's memory (0 or '' where it cannot be read)
-*   host.typing()              a line of text is being typed
+*   host.typing()              a line of text is being typed in the game
+*   host.text_box()            (optional) the keys go to a text box that is not the game's (another addon's): nothing
+*                              counts, the creator's name screen included
 *   host.vk_scan(ch), host.map_vk(code)  Windows' VkKeyScan and MapVirtualKey in the game window's keyboard layout;
 *                              nil: unknown
 *   host.layout()              that layout (a number that changes when it does); nil: unknown
@@ -81,7 +83,9 @@ function app.new(host, s)
         local ok, why = pcall(function ()
             st.menu = A.menu_name();
             st.typing = host.typing() == true;
-            st.plus, st.five = core.active(st.menu, st.typing);
+            st.text_box = host.text_box ~= nil and host.text_box() == true;
+            if (st.text_box) then st.plus, st.five = false, false;
+            else st.plus, st.five = core.active(st.menu, st.typing); end
         end);
         if (not ok) then st.plus, st.five, st.failed = false, false, tostring(why); end
         return A.on();
@@ -104,7 +108,8 @@ function app.new(host, s)
     function A.report_lines()
         return { ('%s; + is key 0x%02X%s%s; presses %d'):format(A.s.on and 'on' or 'off', st.plus_key, st.shifted and ' with Shift' or '',
                      st.layout and (' (layout %08X)'):format(st.layout) or '', st.presses),
-                 ('menu "%s"%s; +: %s, 5: %s'):format(st.menu, st.typing and ', typing' or '', tostring(st.plus), tostring(st.five)),
+                 ('menu "%s"%s%s; +: %s, 5: %s'):format(st.menu, st.typing and ', typing' or '', st.text_box and ', typing in another addon\'s box' or '',
+                     tostring(st.plus), tostring(st.five)),
                  A.menu_found() and 'the game\'s menu: found' or 'the game\'s menu: NOT FOUND (this version of the game)',
                  st.failed and ('failed: ' .. st.failed) or 'no errors' };
     end

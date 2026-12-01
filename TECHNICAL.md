@@ -77,6 +77,12 @@ What counts (`xikeys_core.lua`, tested without the game) follows two things, loo
 | `chmkname` (the creator's name) | yes | yes | no: the game does not change the view there (measured: 0 of 10 presses of the keypad's own) |
 | any other | yes | no | no |
 
+A text box that is not the game's has the keys, and nothing counts, whatever the menu (the creator's name screen too).
+On Ashita that is any ImGui text field (`imgui.GetIO().WantTextInput`, read in `d3d_present`): another addon's settings
+field or command box, which the game's `IsInputOpen` does not see. On Windower no such flag is known: its console
+(Insert) is not seen as typing, so = typed there with a menu open behind it may press the keypad's + for the game (not
+checked in game).
+
 Names seen: `loby2win` the title screen, `dbnamese` the character list, `menuwind` the command menu, `inventor` items,
 `inline` the chat line, `logwindo` the log.
 

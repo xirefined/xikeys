@@ -16,6 +16,8 @@ package.loaded.settings = { load = function (d) local o = {} for k, v in pairs(d
 package.loaded.xiupdate = { start = function () end, step = function () end, command = function (a) return a[1] == 'update' end }
 local reported = nil
 package.loaded.xireport = { run = function (r) reported = r; return 'report copied' end }
+local text_input = false                         -- (an ImGui text field has the keys: ImGui's WantTextInput)
+package.loaded.imgui = { GetIO = function () return { WantTextInput = text_input } end }
 
 local menu_text, input_open, unpacked = '', 0, true
 local events, said = {}, {}
@@ -51,6 +53,11 @@ menu_text = 'menu    chmkhair'; frame(); check(read(state(0x06))[0x4C] == 0x80, 
 menu_text = 'menu    inline  '; input_open = 17; frame(); check(read(state(0x0D))[0x4E] == 0, 'typing: nothing')
 menu_text = 'menu    chmkname'; input_open = 33; frame(); check(read(state(0x0D))[0x4E] == 0x80, 'the creator\'s name: + though it types')
 input_open = 0; menu_text = 'menu    inventor'; frame()
+-- typing in another addon's ImGui box (a settings field, a command box): nothing, the creator's name screen too
+text_input = true; frame(); check(read(state(0x0D))[0x4E] == 0, 'typing in an ImGui box: nothing')
+menu_text = 'menu    chmkname'; frame(); check(read(state(0x0D))[0x4E] == 0, '... on the creator\'s name screen too')
+menu_text = 'menu    chmkhair'; frame(); check(read(state(0x06))[0x4C] == 0, '... and no 5 in the creator')
+text_input = false; menu_text = 'menu    inventor'; frame(); check(read(state(0x0D))[0x4E] == 0x80, '... the box left: + again')
 
 check(cmd('/xk off') and said[#said]:find('Off', 1, true) and saved == 1, '/xk off')
 check(read(state(0x0D))[0x4E] == 0, 'off: nothing set')

@@ -1,0 +1,1 @@
+- On Ashita, keys typed into another addon's text box (a settings field, a command box) no longer count as the keypad's, the character creator's name screen included.

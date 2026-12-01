@@ -4,6 +4,7 @@
 --]]
 
 local ffi = require('ffi');
+local ok_imgui, imgui = pcall(require, 'imgui');
 
 ffi.cdef[[
     short __stdcall VkKeyScanExA(char ch, void* hkl);
@@ -23,6 +24,13 @@ function H.str(a, n) return ashita.memory.read_string(a, n) or ''; end
 function H.typing()
     local n = AshitaCore:GetChatManager():IsInputOpen();
     return n ~= nil and n ~= 0 and n ~= false;
+end
+-- an ImGui text field has the keys (another addon's: a settings field, a command box), which the game's flag above
+-- does not see. Read in d3d_present, where xk_app's look runs, the thread that draws ImGui.
+function H.text_box()
+    if (not ok_imgui) then return false; end
+    local ok, want = pcall(function () return imgui.GetIO().WantTextInput; end);
+    return ok and want == true;
 end
 -- the layout the game's window types with. Windows keeps one for each thread, and Ashita runs addons' load on a thread
 -- of its own: VkKeyScanA there would read that thread's, which can be another (two layouts, the game's window switched
