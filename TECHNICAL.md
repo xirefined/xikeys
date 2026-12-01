@@ -31,7 +31,8 @@ How it works, and how to build and release it. For installing and using xikeys, 
 | `.github/workflows/` | | `checks.yml` on every push and pull request; `prepare-release.yml` and `release.yml` make a release |
 
 Windower's Lua cannot read the game's memory, so on Windower a small DLL does. `dll/xikeys.c` holds the pattern
-search, a read, Windows' `VkKeyScan` and `MapVirtualKey`, `GetAsyncKeyState` and `GetForegroundWindow`. The search is the suite's own
+search, a read, Windows' `VkKeyScanEx` and `MapVirtualKeyEx` in the game window's layout, `GetAsyncKeyState` and
+`GetForegroundWindow`. The search is the suite's own
 (`dll/xi_find.h`, xihdui's, described in its `docs/PROTOCOL.md`). It looks only through the game's code, and takes a
 pattern only when it is there exactly once, as the menu's is. The DLL is a Lua C module (`dll/windower/lua_module.c`,
 ximap's module), loaded with `package.loadlib`. It is linked against Windower's `LuaCore.dll` through an import library
@@ -79,8 +80,11 @@ What counts (`xikeys_core.lua`, tested without the game) follows two things, loo
 Names seen: `loby2win` the title screen, `dbnamese` the character list, `menuwind` the command menu, `inventor` items,
 `inline` the chat line, `logwindo` the log.
 
-The top row's + is found by the keyboard's layout (`VkKeyScan` and `MapVirtualKey`, a scan code, which is DirectInput's
-number), once as it loads; the US layout's if that fails.
+The top row's + is found by the keyboard's layout (`VkKeyScanEx` and `MapVirtualKeyEx`, a scan code, which is
+DirectInput's number); the US layout's if that fails. Windows keeps a layout for each thread, and neither loader runs
+xikeys on the game window's thread (Ashita's load runs on a thread of its own, Windower's Lua on another), so the layout
+read is the game window's (`GetKeyboardLayout` of its thread). It is read as xikeys loads, then looked at again every
+120 frames (about 2 s): another one picked in game (Alt+Shift) is followed.
 
 If the pattern is not found, nothing counts and the keys are the game's. It is looked for again about every 2 s
 (120 frames) until it is found: a loader's start-up script can load xikeys before the game has unpacked its code. A game
@@ -123,6 +127,9 @@ after). That was before the lost key-up check came in (1.1.0.2), and no real = h
 held = and quick presses with the frame rate uncapped are not checked there. Not checked on Windower in game either:
 the creator's 5 and name screen, typing, a layout whose + needs Shift, and a key-up lost to a focus change (the
 stand-in test covers them).
+
+**Not checked on either loader:** a layout other than US, two layouts with the game's window on another than the one
+Windows starts programs with, and a layout switched in game (the stand-in test covers the switch on Windower).
 
 ## Build and install from source
 

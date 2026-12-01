@@ -6,8 +6,10 @@
 local ffi = require('ffi');
 
 ffi.cdef[[
-    short __stdcall VkKeyScanA(char ch);
-    unsigned int __stdcall MapVirtualKeyA(unsigned int code, unsigned int type);
+    short __stdcall VkKeyScanExA(char ch, void* hkl);
+    unsigned int __stdcall MapVirtualKeyExA(unsigned int code, unsigned int type, void* hkl);
+    void* __stdcall GetKeyboardLayout(uint32_t thread);
+    uint32_t __stdcall GetWindowThreadProcessId(void* hwnd, uint32_t* pid);
 ]]
 
 local H = { prefix = '/xk' };
@@ -22,7 +24,16 @@ function H.typing()
     local n = AshitaCore:GetChatManager():IsInputOpen();
     return n ~= nil and n ~= 0 and n ~= false;
 end
-function H.vk_scan(ch) return tonumber(ffi.C.VkKeyScanA(ch)); end
-function H.map_vk(code) return tonumber(ffi.C.MapVirtualKeyA(code, 0)); end
+-- the layout the game's window types with. Windows keeps one for each thread, and Ashita runs addons' load on a thread
+-- of its own: VkKeyScanA there would read that thread's, which can be another (two layouts, the game's window switched
+-- with Alt+Shift). The calling thread's where the window is not known.
+local function hkl()
+    local hwnd = AshitaCore:GetProperties():GetFinalFantasyHwnd();
+    local tid = (hwnd ~= nil and hwnd ~= 0) and ffi.C.GetWindowThreadProcessId(ffi.cast('void*', hwnd), nil) or 0;
+    return ffi.C.GetKeyboardLayout(tid);
+end
+function H.vk_scan(ch) return tonumber(ffi.C.VkKeyScanExA(ch, hkl())); end
+function H.map_vk(code) return tonumber(ffi.C.MapVirtualKeyExA(code, 0, hkl())); end
+function H.layout() return tonumber(ffi.cast('uintptr_t', hkl())); end
 
 return H;

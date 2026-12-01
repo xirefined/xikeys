@@ -4,7 +4,9 @@
 *   host.find(pat, off)        the address of pat in FFXiMain.dll (hex, ?? any), plus off; 0 none
 *   host.u32(addr), host.str(addr, n)   the game's memory (0 or '' where it cannot be read)
 *   host.typing()              a line of text is being typed
-*   host.vk_scan(ch), host.map_vk(code)  Windows' VkKeyScan and MapVirtualKey (the keyboard's layout); nil: unknown
+*   host.vk_scan(ch), host.map_vk(code)  Windows' VkKeyScan and MapVirtualKey in the game window's keyboard layout;
+*                              nil: unknown
+*   host.layout()              that layout (a number that changes when it does); nil: unknown
 *   host.say(msg), host.save()  a line in the chat; the settings kept
 *   host.prefix                '/xk' or '//xk' (for the commands it names)
 *   host.version               the entry's version: the build installed (tools\install.ps1 stamps it)
@@ -17,7 +19,8 @@ local app = {};
 
 -- The menu the game has open: the pattern other addons use (minimapcontrol, ximap); its name 0x46 into the window object
 app.MENU_PATTERN, app.MENU_OFF = '8B480C85C974??8B510885D274??3B05', 16;
-app.RETRY = 120;                                    -- (frames between looks for it while it is not found: about 2 s)
+app.RETRY = 120;                                    -- (frames between looks for it while it is not found, and at the
+                                                    -- keyboard's layout: about 2 s)
 
 function app.new(host, s)
     local A = { s = s, st = { menu = '', typing = false, plus = false, five = false, plus_key = core.US_PLUS,
@@ -25,15 +28,26 @@ function app.new(host, s)
     local st = A.st;
     local menu_at = nil;
 
-    -- (once, as it loads: the + key of this keyboard's layout, and where the game keeps its menus)
-    function A.start()
-        st.loaded_at = os.date('%H:%M:%S');
+    -- the + key of the game window's keyboard layout: as it loads, and again whenever that layout changes (another one
+    -- picked with Alt+Shift; host.layout, looked at every RETRY frames)
+    function A.read_plus()
         local ok, k, sh = pcall(function ()
             local vk = host.vk_scan(0x2B);                    -- '+'
             if (vk == nil or vk < 0) then return core.plus_from(-1, 0); end
             return core.plus_from(vk, host.map_vk(vk % 256));
         end);
         if (ok) then st.plus_key, st.shifted = k, sh; else st.plus_key, st.shifted, st.failed = core.US_PLUS, false, tostring(k); end
+    end
+    local function layout()
+        if (host.layout == nil) then return nil; end
+        local ok, l = pcall(host.layout);
+        return ok and tonumber(l) or nil;
+    end
+    -- (once, as it loads: the + key, and where the game keeps its menus)
+    function A.start()
+        st.loaded_at = os.date('%H:%M:%S');
+        st.layout = layout();
+        A.read_plus();
         A.find();
     end
     -- where the game keeps its menus; looked for again every RETRY frames while not found (loaded before the game's
@@ -57,9 +71,12 @@ function app.new(host, s)
 
     -- Each frame: what the game shows (a failure leaves the keys as the game has them)
     function A.look()
-        if (not A.menu_found()) then
-            looks = looks + 1;
-            if (looks >= app.RETRY) then looks = 0; A.find(); end
+        looks = looks + 1;
+        if (looks >= app.RETRY) then
+            looks = 0;
+            if (not A.menu_found()) then A.find(); end
+            local l = layout();
+            if (l ~= nil and l ~= st.layout) then st.layout = l; A.read_plus(); end
         end
         local ok, why = pcall(function ()
             st.menu = A.menu_name();
@@ -85,7 +102,8 @@ function app.new(host, s)
     end
 
     function A.report_lines()
-        return { ('%s; + is key 0x%02X%s; presses %d'):format(A.s.on and 'on' or 'off', st.plus_key, st.shifted and ' with Shift' or '', st.presses),
+        return { ('%s; + is key 0x%02X%s%s; presses %d'):format(A.s.on and 'on' or 'off', st.plus_key, st.shifted and ' with Shift' or '',
+                     st.layout and (' (layout %08X)'):format(st.layout) or '', st.presses),
                  ('menu "%s"%s; +: %s, 5: %s'):format(st.menu, st.typing and ', typing' or '', tostring(st.plus), tostring(st.five)),
                  A.menu_found() and 'the game\'s menu: found' or 'the game\'s menu: NOT FOUND (this version of the game)',
                  st.failed and ('failed: ' .. st.failed) or 'no errors' };

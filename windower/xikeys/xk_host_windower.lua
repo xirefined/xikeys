@@ -41,6 +41,7 @@ end
 function H.typing() local i = windower.ffxi.get_info(); return i ~= nil and i.chat_open == true; end
 function H.vk_scan(ch) if (lib == nil) then return nil; end return lib.xk_vk_scan(ch); end
 function H.map_vk(code) if (lib == nil) then return nil; end return lib.xk_map_vk(code, 0); end
+function H.layout() if (lib == nil) then return nil; end return lib.xk_layout(); end
 -- whether Windows has the key with that DirectInput number down: true, false, or nil when it cannot tell
 function H.key_down(dik)
     if (lib == nil) then return nil; end

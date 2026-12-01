@@ -1,0 +1,1 @@
+- The top row's + is found on the keyboard layout the game's window uses, and a layout switched in game (Alt+Shift) is followed within about 2 seconds. `/xk status` names the layout.

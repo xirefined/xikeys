@@ -16,7 +16,7 @@ local MENU_AT = 0x1010
 local mem = { [MENU_AT] = 0x2000, [0x2000] = 0x3000, [0x3004] = 0x4000 }
 local menu_text = ''
 local function set_menu(name) menu_text = name == '' and '' or ('menu    ' .. name) end
-local layout = { vk = 0x1BB, sc = 0x0D }        -- (US: + is Shift and =, scan code 0x0D)
+local layout = { vk = 0x1BB, sc = 0x0D, hkl = 0x04090409 }   -- (US: + is Shift and =, scan code 0x0D)
 local phys = {}                                 -- (the keys as Windows has them: what GetAsyncKeyState says)
 local focus = true                              -- (the game's window in front: what GetForegroundWindow says)
 local blind = { keys = false, focus = false }   -- (a Windows call that never sees the game: always up, never in front)
@@ -40,6 +40,7 @@ local function module()
                 if mem[a] == nil then return 0 end
                 out[0] = mem[a]; return 1
             end end
+            if name == 'xk_layout' then return function () return layout.hkl end end
             if name == 'xk_vk_scan' then return function (ch) return ch == 0x2B and layout.vk or -1 end end
             if name == 'xk_map_vk' then return function (code, ty)
                 if ty == 1 then return 0x100 + code end   -- (scan code to a stand-in virtual key)
@@ -99,9 +100,9 @@ end
 load_addon()
 check(_addon.name == 'xikeys' and _addon.commands[2] == 'xk', 'the addon names itself and //xk')
 check(loaded_from == addon_path .. 'xikeys-' .. _addon.version .. '-windower.dll', 'its DLL, by its version, beside it: ' .. tostring(loaded_from))
-for _, e in ipairs({ 'xk_mem_find', 'xk_mem_read', 'xk_vk_scan', 'xk_map_vk', 'xk_key_down', 'xk_focused' }) do check(bound[e] ~= nil, 'bound: ' .. e) end
+for _, e in ipairs({ 'xk_mem_find', 'xk_mem_read', 'xk_vk_scan', 'xk_map_vk', 'xk_key_down', 'xk_focused', 'xk_layout' }) do check(bound[e] ~= nil, 'bound: ' .. e) end
 check(bound.xk_mem_find == 'usi' and bound.xk_mem_read == 'iipi' and bound.xk_vk_scan == 'ii' and bound.xk_map_vk == 'uii' and bound.xk_key_down == 'ii'
-    and bound.xk_focused == 'i', 'their signatures from xk_cdef')
+    and bound.xk_focused == 'i' and bound.xk_layout == 'u', 'their signatures from xk_cdef')
 check(#said == 0, 'nothing said on load: ' .. last_said())
 
 -- no menu: the top row's + is the game's
@@ -198,12 +199,26 @@ key(0x0D, true); key(0x0D, false); check(cmds() == '', 'off is remembered')
 events['addon command']('on')
 
 -- a layout whose + is Shift and 1 (Swiss)
-layout = { vk = 0x0131, sc = 0x02 }; load_addon(); set_menu('inventor'); frame()
+layout = { vk = 0x0131, sc = 0x02, hkl = 0x08070807 }; load_addon(); set_menu('inventor'); frame()
 key(0x02, true); check(cmds() == '', 'Swiss: 1 alone is a 1')
 key(0x2A, true); check(cmds() == 'setkey numpad+ down', '... with Shift, +')
 key(0x2A, false); check(cmds() == 'setkey numpad+ up', '... Shift let go: + too')
 key(0x02, false)
-layout = { vk = 0x1BB, sc = 0x0D }
+layout = { vk = 0x1BB, sc = 0x0D, hkl = 0x04090409 }
+
+-- the game window's layout switched while loaded (Alt+Shift, US to German, whose + is its own key, 0x1B): followed
+-- within RETRY frames, and back
+load_addon(); set_menu('inventor'); frame()
+layout = { vk = 0x0BB, sc = 0x1B, hkl = 0x04070407 }
+for _ = 1, 100 do frame() end
+key(0x1B, true); key(0x1B, false); check(cmds() == '', 'layout switched: not looked at every frame')
+for _ = 1, 20 do frame() end
+key(0x1B, true); check(cmds() == 'setkey numpad+ down', '... within 120 frames: German +, key 0x1B'); key(0x1B, false); cmds()
+key(0x0D, true); key(0x0D, false); check(cmds() == '', '... the US key no longer')
+said = {}; events['addon command']('status'); check(said[2]:find('key 0x1B (layout 04070407)', 1, true), '//xk status: the key and layout: ' .. tostring(said[2]))
+layout = { vk = 0x1BB, sc = 0x0D, hkl = 0x04090409 }
+for _ = 1, 120 do frame() end
+key(0x0D, true); check(cmds() == 'setkey numpad+ down', '... switched back: the US key again'); key(0x0D, false); cmds()
 
 -- the game's menus not found (the game updated): nothing counts
 local old = mem[MENU_AT]; mem[MENU_AT] = nil
