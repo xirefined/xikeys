@@ -117,13 +117,17 @@ key-up lost to a focus change (the stand-in test covers them).
 ## Build and install from source
 
 ```
-.\tools\install.ps1 [-Ashita <ashita folder>]
+.\tools\install.ps1 [-Ashita <ashita folder>]        (with XIKEYS_WINDOWER set: Windower's too)
+.\tools\install.ps1 -AshitaOnly                      (Ashita only)
 .\tools\install.ps1 -Windower <Windower folder>      (Windower only; add -Ashita for both)
 ```
 
-Checks the Lua (LuaJIT, in WSL), runs the tests and copies it to `addons\xikeys`. The Ashita folder defaults to
-`XIKEYS_ASHITA`, from the environment or from `local.env` beside the README (not committed), one line:
-`XIKEYS_ASHITA=<folder>`. For Windower it first builds the DLL in WSL with MinGW (`dll/build.sh`, into `build\`), runs
+Checks the Lua (LuaJIT, in WSL), runs the tests and copies it to `addons\xikeys`. The folders default to
+`XIKEYS_ASHITA` and `XIKEYS_WINDOWER`, from the environment or from `local.env` beside the README (not committed), a
+line each: `XIKEYS_ASHITA=<folder>`, `XIKEYS_WINDOWER=<folder>`. With `XIKEYS_WINDOWER` set, a plain run installs both
+loaders. Install both from one run, never two: the version comes from git, and a commit between two runs names the
+second's files with another. One run takes the version once, and builds and checks everything before it copies
+anything. For Windower it first builds the DLL in WSL with MinGW (`dll/build.sh`, into `build\`), runs
 it through Windower's own Lua outside the game (`build\test_wmodule.exe` with `tests\test_wmodule.lua`, when the folder
 has `plugins\LuaCore.dll`), then copies the files `windower\MANIFEST` lists. A DLL of the same version that is already
 there is left alone (Windower keeps a loaded one open). The version it installs is this checkout's build

@@ -7,6 +7,7 @@
 *   host.vk_scan(ch), host.map_vk(code)  Windows' VkKeyScan and MapVirtualKey (the keyboard's layout); nil: unknown
 *   host.say(msg), host.save()  a line in the chat; the settings kept
 *   host.prefix                '/xk' or '//xk' (for the commands it names)
+*   host.version               the entry's version: the build installed (tools\install.ps1 stamps it)
 * and the settings (s.on). Plain Lua 5.1: no ffi, no bit library, nothing of either loader's.
 --]]
 
@@ -26,6 +27,7 @@ function app.new(host, s)
 
     -- (once, as it loads: the + key of this keyboard's layout, and where the game keeps its menus)
     function A.start()
+        st.loaded_at = os.date('%H:%M:%S');
         local ok, k, sh = pcall(function ()
             local vk = host.vk_scan(0x2B);                    -- '+'
             if (vk == nil or vk < 0) then return core.plus_from(-1, 0); end
@@ -99,6 +101,8 @@ function app.new(host, s)
             return true;
         end
         if (a == 'status') then
+            -- (the build running, and since when: a picture or video checked against a change is of the build that has it)
+            host.say(('xikeys %s running, loaded at %s.'):format(host.version or '?', st.loaded_at or '?'));
             for _, l in ipairs(A.report_lines()) do host.say(l); end
             return true;
         end

@@ -5,7 +5,7 @@
 *
 *   /xk                  what it is doing
 *   /xk on | off         on or off (remembered)
-*   /xk status           what it sees: the menu, the + key, the presses
+*   /xk status           the build running and when it loaded; what it sees: the menu, the + key, the presses
 *   /xk report           what a bug report needs (no paths or names), on the clipboard and in report.txt
 *   /xk update [on|off|now]  the once-a-day check for a newer release on GitHub (it only tells you)
 *
@@ -34,7 +34,7 @@ local defaults = T{ on = true, };
 local A = nil;
 
 local function say(m) print(chat.header(addon.name):append(chat.message(m))); end
-host.say, host.save, host.update = say, function () settings.save(); end, true;
+host.say, host.save, host.update, host.version = say, function () settings.save(); end, true, addon.version;
 
 settings.register('settings', 'settings_update', function (s)
     if (s ~= nil and A ~= nil) then A.s = s; end

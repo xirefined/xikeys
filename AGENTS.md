@@ -21,6 +21,12 @@ An addon for [Ashita v4](https://www.ashitaxi.com/) and [Windower 4](https://www
 1. Work on a branch. Check `git status` first, and leave uncommitted work that is not yours alone.
 2. Follow the style of the code around it (comment density, names, idiom). Comments say why.
 3. Check it (below), and in the game where it can be seen. State what was checked and what could not be.
+   - **Facts about the game come from the game, never a guess:** a menu's name and the pattern that finds it, a key's
+     code, how a key behaves in each screen (what the game takes there, typed or not). Read them from it (`/xk status`
+     shows the menu open; a private test server for the rest) before building on them, and say where each came from.
+     Not measured yet? Say so and measure first; don't ship a guess as a fact.
+   - **A picture or video of a fix is of the build that has it:** `/xk status` (`//xk status`) starts with the build
+     running and when it loaded. Reload after installing, and check that before asking anyone to look.
 4. Say what it does for a player in `changes/<name>.md`: lines starting `- `, as they will read in the changelog
    (`- For contributors: ` for lines players need not read). Never edit `CHANGELOG.md` or `addon.version`: a release
    writes them. A build's version (1.2.0.7) comes from git, never a commit (`python tools/xiver.py build`). Releases
@@ -33,11 +39,13 @@ An addon for [Ashita v4](https://www.ashitaxi.com/) and [Windower 4](https://www
 | Lua tests | `bash tests/run.sh` (needs luajit; WSL on Windows) | anyone |
 | Those, the DLL built (warnings are errors), nothing that must not be shared | `bash tools/ci.sh` (MinGW: WSL on Windows) | anyone |
 | The version, the change files waiting, this checkout's build; the version tool's tests | `python tools/xiver.py check` (`pending`, `build`); `python tools/test_xiver.py` | anyone |
-| A syntax check, then copies the addon to Ashita | `tools\install.ps1` | anyone with Ashita |
-| Builds the DLL, runs it in Windower's own Lua, copies the addon to Windower | `tools\install.ps1 -Windower <folder>` | anyone with Windower and WSL (MinGW) |
+| A syntax check, then copies the addon to Ashita (and to Windower, with `XIKEYS_WINDOWER` in `local.env`) | `tools\install.ps1` (`-AshitaOnly`: Ashita's alone) | anyone with Ashita |
+| Builds the DLL, runs it in Windower's own Lua, copies the addon to Windower | `tools\install.ps1 -Windower <folder>` (add `-Ashita <folder>` for both) | anyone with Windower and WSL (MinGW) |
 
 GitHub runs the checks marked anyone (`.github/workflows/checks.yml`) on every push and pull request, refuses game files
 and built files, and refuses a pull request that sets a version or edits CHANGELOG.md. Installing: `tools\install.ps1`.
+Install both loaders from one run, never two: the version comes from git, and a commit in between names the second
+run's files with another. Set `XIKEYS_WINDOWER` in `local.env` and a plain run does both.
 
 ## Rules specific to xikeys
 

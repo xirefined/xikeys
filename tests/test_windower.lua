@@ -83,11 +83,14 @@ local function last_said() return said[#said] or '' end
 local function frame() events['prerender']() end
 local function key(dik, down) phys[dik] = down; return events['keyboard'](dik, down, 0, false) end
 local function cmds() local t = table.concat(sent, '|'); sent = {}; return t end
+local loaded_at = '10:41:07'
 local function load_addon()
     events, said, sent = {}, {}, {}
     package.loaded['xikeys'], package.loaded['xk_app'], package.loaded['xk_host_windower'], package.loaded['xikeys_core'], package.loaded['xk_cdef'] = nil, nil, nil, nil, nil
     dofile('../windower/xikeys/xikeys.lua')
+    local date = os.date; os.date = function () return loaded_at end   -- (the clock as it loads; //xk status asks later)
     events['load']()
+    os.date = date
 end
 
 load_addon()
@@ -157,9 +160,12 @@ info.logged_in = true
 said = {}; events['addon command']()
 check(last_said():find('On:', 1, true) and last_said():find('//xk on | off | status | report', 1, true), '//xk: what it does, its commands: ' .. last_said())
 check(not last_said():find('update', 1, true), '... no update check on Windower')
-said = {}; events['addon command']('status')
-check(#said == 4 and said[2]:find('menu "inventor"', 1, true) and said[1]:find('key 0x0D', 1, true), '//xk status: ' .. table.concat(said, ' / '))
-check(said[1]:find('presses 7', 1, true), '... the presses counted (7 so far): ' .. said[1])
+-- (its first line: the build running and the time it loaded, not the time asked: a picture of a fix is of that build)
+local date = os.date; os.date = function () return '23:59:59' end
+said = {}; events['addon command']('status'); os.date = date
+check(said[1] == ('[xikeys] xikeys %s running, loaded at %s.'):format(_addon.version, loaded_at), '//xk status: the build and when it loaded first: ' .. tostring(said[1]))
+check(#said == 5 and said[3]:find('menu "inventor"', 1, true) and said[2]:find('key 0x0D', 1, true), '//xk status: ' .. table.concat(said, ' / '))
+check(said[2]:find('presses 7', 1, true), '... the presses counted (7 so far): ' .. said[2])
 events['addon command']('nonsense'); check(last_said():find('"nonsense" is not one of its commands', 1, true), 'a mistyped command is refused')
 events['addon command']('report')
 local f = io.open(addon_path .. 'data/report.txt'); local rep = f and f:read('*a') or ''; if f then f:close() end

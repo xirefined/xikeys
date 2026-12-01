@@ -6,7 +6,7 @@
 *
 *   //xk                 what it is doing
 *   //xk on | off        on or off (remembered, in data\settings.xml)
-*   //xk status          what it sees: the menu, the + key, the presses
+*   //xk status          the build running and when it loaded; what it sees: the menu, the + key, the presses
 *   //xk report          what a bug report needs (no names), in data\report.txt
 *
 * One press of yours is one press of the key the game listens for: while the top row's key is down where it counts,
@@ -31,7 +31,7 @@ local s = config.load({ on = true });
 local function say(m) windower.add_to_chat(207, '[xikeys] ' .. m); end
 -- (saved for all characters: config.save(s) alone saves for the character logged in, and nothing at all before you
 -- log in, so //xk off on the character list or in the creator, where xikeys matters most, was not kept)
-host.say, host.save = say, function () config.save(s, 'all'); end;
+host.say, host.save, host.version = say, function () config.save(s, 'all'); end, _addon.version;
 local A = xapp.new(host, s);
 config.register(s, function () A.s = s; end);     -- (another character's settings: read again by Windower's config)
 

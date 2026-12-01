@@ -74,7 +74,7 @@ Type `/xikeys` or `/xk` on Ashita, `//xikeys` or `//xk` on Windower.
 |---|---|
 | `/xk` | Says what xikeys is doing |
 | `/xk on` / `off` | Turns it on or off. Remembered |
-| `/xk status` | Says what it sees: the menu open, the + key, the presses counted |
+| `/xk status` | Says the build running and when it loaded, then what it sees: the menu open, the + key, the presses counted |
 | `/xk report` | Makes a bug report (see [Troubleshooting](#troubleshooting)) |
 | `/xk update on` / `off` / `now` | Turns the daily check for a newer release on or off, or checks at once (Ashita) |
 

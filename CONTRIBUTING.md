@@ -31,7 +31,8 @@ request; a reply within a week is normal. How the code works, and where each par
 5. Try it in game: `.\tools\install.ps1 -Ashita <your Ashita folder>` runs the tests and copies xikeys into
    `addons\xikeys` (`-Windower <folder>` for Windower, which also builds its DLL and tests it in Windower's own Lua).
    Then `/addon reload xikeys`. `XIKEYS_ASHITA=<folder>` in `local.env` beside the README (not committed) saves typing
-   the folder.
+   the folder; with `XIKEYS_WINDOWER=<folder>` there too, one run installs both loaders, with one version
+   (`-AshitaOnly`: Ashita's alone). `/xk status` then starts with the build running and when it loaded.
 6. Say what changes for players in a small file of its own, `changes/<name>.md`: the changelog's lines as they should
    read ([how](changes/README.md)). Lines only contributors care about start `- For contributors:`. Leave CHANGELOG.md
    and the version alone: a release writes them, and a pull request that touches either is refused.
