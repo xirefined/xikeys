@@ -1,0 +1,1 @@
+- For contributors: Windower's DLL builds to the same bytes from the same source, so `tools\install.ps1` run again at the same build leaves the loaded DLL alone; a DLL Windower holds that can't be replaced stops the install before any file of either loader is copied.

@@ -58,6 +58,18 @@ if ($Windower -ne '') {
         } finally { Pop-Location }
     }
 }
+# (Windower's DLL first, before any file of either loader: it is the one copy that can fail, when a running Windower
+# has a DLL of that name loaded and it differs. Failing here leaves both installs as they were, whole. One of the same
+# version and bytes is left as it is: dll\build.sh makes the same bytes from the same source)
+if ($Windower -ne '') {
+    $dest = Join-Path $Windower 'addons\xikeys'
+    New-Item -ItemType Directory -Force -Path $dest | Out-Null
+    $to = Join-Path $dest "xikeys-$version-windower.dll"
+    if (-not ((Test-Path $to) -and (Get-FileHash $to).Hash -eq (Get-FileHash $dll).Hash)) {
+        try { Copy-Item $dll $to -Force }
+        catch { throw "$to could not be replaced (Windower has it loaded: //lua unload xikeys, then run this again). Nothing was installed." }
+    }
+}
 if ($toAshita) {
     $dest = Join-Path $Ashita 'addons\xikeys'
     New-Item -ItemType Directory -Force -Path $dest | Out-Null
@@ -74,9 +86,8 @@ if ($Windower -ne '') {
     foreach ($p in Get-Content "$root\windower\MANIFEST") {
         $p = $p.Trim().Replace('{ver}', $version)
         if ($p -eq '') { continue }
+        if ($p -like '*.dll') { continue }           # (copied first, above)
         $to = Join-Path $dest (Split-Path $p -Leaf)
-        # (Windower keeps a loaded DLL open: one of the same version already there is left as it is)
-        if ($p -like '*.dll' -and (Test-Path $to) -and (Get-FileHash $to).Hash -eq (Get-FileHash (Join-Path $root $p)).Hash) { continue }
         Copy-Item (Join-Path $root $p) $to -Force
     }
     python -I $xiver stamp $version (Join-Path $dest 'xikeys.lua')

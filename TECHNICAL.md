@@ -129,8 +129,10 @@ loaders. Install both from one run, never two: the version comes from git, and a
 second's files with another. One run takes the version once, and builds and checks everything before it copies
 anything. For Windower it first builds the DLL in WSL with MinGW (`dll/build.sh`, into `build\`), runs
 it through Windower's own Lua outside the game (`build\test_wmodule.exe` with `tests\test_wmodule.lua`, when the folder
-has `plugins\LuaCore.dll`), then copies the files `windower\MANIFEST` lists. A DLL of the same version that is already
-there is left alone (Windower keeps a loaded one open). The version it installs is this checkout's build
+has `plugins\LuaCore.dll`), then copies the files `windower\MANIFEST` lists. The DLL is copied first, before any file of
+either loader: a running Windower keeps a loaded one open, so a copy that fails stops the run with nothing installed.
+The DLL builds to the same bytes from the same source (no build time in it, a fixed image base), so one of the same
+version already there is the same file, and is left alone. The version it installs is this checkout's build
 (`tools\xiver.py build`: the release, or between releases the release and a fourth number from git, 1.2.0.7): the DLL
 is named with it and it is written into the copies installed, never into the repo's files.
 

@@ -10,6 +10,9 @@ v="${1:-$(sed -n "s/^addon.version *= *'\([^']*\)'.*/\1/p" "$here/../addon/xikey
 [ -n "$v" ] || { echo "no version"; exit 1; }
 mkdir -p "$here/../build"
 i686-w64-mingw32-dlltool -d "$here/windower/luacore.def" -l "$here/../build/libluacore.a" -D LuaCore.dll
-i686-w64-mingw32-gcc -O2 -Wall -Werror -shared -static-libgcc -s -o "$here/../build/xikeys-$v-windower.dll" "$here/windower/lua_module.c" "$here/../build/libluacore.a" -Wl,--kill-at
-i686-w64-mingw32-gcc -O1 -Wall -Werror -o "$here/../build/test_wmodule.exe" "$here/../tests/test_wmodule.c"
+# (no build time in the file and a fixed image base: the same source gives the same bytes, so tools\install.ps1 sees a
+# rebuild of the same version as the DLL already there, which a running Windower keeps open; and a local release.sh
+# and GitHub's give the same SHA-256. As xihdui's and ximap's; Windows still moves it where that address is taken)
+i686-w64-mingw32-gcc -O2 -Wall -Werror -shared -static-libgcc -s -Wl,--no-insert-timestamp,--image-base=0x6d000000 -o "$here/../build/xikeys-$v-windower.dll" "$here/windower/lua_module.c" "$here/../build/libluacore.a" -Wl,--kill-at
+i686-w64-mingw32-gcc -O1 -Wall -Werror -Wl,--no-insert-timestamp -o "$here/../build/test_wmodule.exe" "$here/../tests/test_wmodule.c"
 echo "built build/xikeys-$v-windower.dll and build/test_wmodule.exe"
