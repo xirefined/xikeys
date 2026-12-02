@@ -17,7 +17,7 @@ The suite's shared files (TECHNICAL.md's Invariants list them: `xireport.lua`, `
 2. Follow the style of the code around it (comment density, names, idiom). Comments say why.
 3. Check it (below), and in the game where it can be seen. State what was checked and what could not be.
    - **Facts about the game come from the game, never a guess:** a menu's name and the pattern that finds it, a key's
-     code, how a key behaves in each screen (what the game takes there, typed or not). Read them from it (`/xk status`
+     code, how a key behaves in each screen (what the game takes there, typed or not). Read them from it (`/xk status all`
      shows the menu open; a private test server for the rest) before building on them, and say where each came from.
      Not measured yet? Say so and measure first; don't ship a guess as a fact.
    - **A picture or video of a fix is of the build that has it:** `/xk status` (`//xk status`) starts with the build
@@ -52,7 +52,7 @@ run's files with another. Set `XIKEYS_WINDOWER` in `local.env` and a plain run d
 - Anything that fails leaves the keys as the game has them, and a key xikeys holds is always let go (Windower: on
   unload, off, and when Windows has the key up or the game's window loses focus).
 - On Windower a test cannot press the top row's key: `setkey` presses never reach Windower's `keyboard` event. Check
-  there what can be (menus read, `//xk status`, `setkey numpad+` itself), and ask a person to press = for the rest.
+  there what can be (menus read, `//xk status all`, `setkey numpad+` itself), and ask a person to press = for the rest.
 
 ## Docs: part of every change
 

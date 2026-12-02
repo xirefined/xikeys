@@ -35,7 +35,8 @@ addon = { path = '/tmp/' }
 dofile('../addon/xikeys/xikeys.lua')
 local loaded_at, date = '10:41:07', os.date      -- (the clock as it loads; /xk status asks later)
 os.date = function () return loaded_at end; events['load'](); os.date = date
-check(addon.name == 'xikeys' and addon.version ~= nil, 'the addon names itself')
+check(addon.name == 'xikeys' and addon.version ~= nil and addon.author == 'xirefined', 'the addon names itself, by xirefined')
+check(#said == 1 and said[1] == addon.version .. ' on. /xk for its commands.', 'one line at load: ' .. table.concat(said, ' / '))
 
 local function frame() events['d3d_present']() end
 local function state(...) local st = ffi.new('uint8_t[256]'); for _, k in ipairs({ ... }) do st[k] = 0x80 end return st end
@@ -62,14 +63,17 @@ text_input = false; menu_text = 'menu    inventor'; frame(); check(read(state(0x
 check(cmd('/xk off') and said[#said]:find('Off', 1, true) and saved == 1, '/xk off')
 check(read(state(0x0D))[0x4E] == 0, 'off: nothing set')
 cmd('/xk on'); check(read(state(0x0D))[0x4E] == 0x80, '/xk on')
-said = {}; cmd('/xk'); check(said[1]:find('/xk on | off | status | report | update', 1, true), '/xk: its commands: ' .. tostring(said[1]))
+said = {}; cmd('/xk'); check(#said == 1 and said[1]:find('Type /xk on, off, status or report.', 1, true), '/xk: one line, its commands: ' .. tostring(said[1]))
 -- (its first line: the build running and the time it loaded, not the time asked: a picture of a fix is of that build)
 os.date = function () return '23:59:59' end
 said = {}; cmd('/xk status'); os.date = date
-check(#said == 5 and said[3]:find('menu "inventor"', 1, true), '/xk status: ' .. table.concat(said, ' / '))
+check(#said >= 2 and #said <= 6 and said[2]:find('On:', 1, true) and not table.concat(said):find('menu "', 1, true), '/xk status: short, the menu only in status all: ' .. table.concat(said, ' / '))
 check(said[1] == ('xikeys %s running, loaded at %s.'):format(addon.version, loaded_at), '/xk status: the build and when it loaded first: ' .. tostring(said[1]))
+said = {}; cmd('/xk status all')
+check(said[1] == ('xikeys %s running, loaded at %s.'):format(addon.version, loaded_at) and table.concat(said, '\n'):find('menu "inventor"', 1, true)
+    and table.concat(said, '\n'):find('the game\'s menu: found', 1, true), '/xk status all: the report\'s lines too: ' .. table.concat(said, ' / '))
 cmd('/xk report'); check(reported and reported.name == 'xikeys' and #reported.lines == 4 and reported.lines[3]:find('found', 1, true), '/xk report: the lines')
-said = {}; cmd('/xk bogus'); check(said[1]:find('"bogus" is not one of its commands', 1, true), 'a mistyped command is refused')
+said = {}; cmd('/xk bogus'); check(#said == 1 and said[1]:find('Type /xk on, off, status or report.', 1, true), 'a mistyped command: the help line')
 check(cmd('/xk update now') and #said == 1, '/xk update: xiupdate\'s')
 check(not cmd('/other'), 'another addon\'s command passes')
 
