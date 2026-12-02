@@ -4,9 +4,10 @@
 * keypad's where a hint asks for them. The same addon as on Ashita (xk_app.lua, xikeys_core.lua); this file is
 * Windower's: its events, commands and settings file. Windower has no settings window: every setting is a command.
 *
-*   //xk                 what it is doing
+*   //xk                 its main commands (help)
 *   //xk on | off        on or off (remembered, in data\settings.xml)
-*   //xk status          the build running and when it loaded; what it sees: the menu, the + key, the presses
+*   //xk status          the build running and when it loaded; whether it is on, and what isn't working
+*   //xk status all      the same, then what it sees: the DLL, the menu, the + key, the presses
 *   //xk report          what a bug report needs (no names), in data\report.txt
 *
 * One press of yours is one press of the key the game listens for: while the top row's key is down where it counts,
@@ -16,7 +17,7 @@
 --]]
 
 _addon.name     = 'xikeys';
-_addon.author   = 'petreman';
+_addon.author   = 'xirefined';
 _addon.version  = '1.2.0';
 _addon.commands = { 'xikeys', 'xk' };
 
@@ -50,10 +51,9 @@ end
 local function let_go() for k in pairs(held) do if (held[k]) then held[k] = false; host.press(host.PAD[k], false); end end end
 
 windower.register_event('load', function ()
-    if (not host.open(windower.addon_path, _addon.version)) then
-        say(('Its DLL could not be loaded (%s): the keys are as the game has them.'):format(host.why));
-    end
+    host.open(windower.addon_path, _addon.version);   -- (host.why set when it fails: the load line says so)
     A.start();
+    say(A.load_line());
 end);
 
 windower.register_event('unload', let_go);
@@ -107,23 +107,30 @@ windower.register_event('prerender', function ()
     if (not ok) then A.st.failed = tostring(e); let_go(); end
 end);
 
+-- Windower's own lines for the report and //xk status all: the DLL, the keypad's keys held, and whether the two signs
+-- of a lost key-up can see the game here (GetAsyncKeyState's and the window in front)
+function host.more()
+    return { host.why and ('DLL: ' .. host.why) or ('DLL: xikeys-' .. _addon.version .. '-windower.dll loaded'),
+             ('held: numpad+ %s, numpad5 %s'):format(tostring(held.plus), tostring(held.five)),
+             ('Windows saw %d presses down; the game\'s window seen in front: %s'):format(seen_presses, tostring(seen_focus)) };
+end
+
 windower.register_event('addon command', function (...)
     local args = { ... };
     local a = (args[1] or ''):lower();
     if (a == 'help') then a = ''; end
     if (a == 'report') then
         local f = io.open(windower.addon_path .. 'data/report.txt', 'w');
-        if (f == nil) then say('Could not write data\\report.txt.'); return; end
+        if (f == nil) then say('Couldn\'t write data\\report.txt.'); return; end
         f:write(('xikeys %s on Windower 4\n'):format(_addon.version));
         -- (every line with its paths cut to file names: a caught error starts with its file's, which can hold a name)
-        f:write(xapp.scrub(host.why and ('DLL: ' .. host.why) or ('DLL: xikeys-' .. _addon.version .. '-windower.dll loaded')), '\n');
+        local more = host.more();
+        f:write(xapp.scrub(more[1]), '\n');
         for _, l in ipairs(A.report_lines()) do f:write(xapp.scrub(l), '\n'); end
-        f:write(('held: numpad+ %s, numpad5 %s\n'):format(tostring(held.plus), tostring(held.five)));
-        -- (whether the two signs of a lost key-up can see the game here: GetAsyncKeyState's and the window in front)
-        f:write(('Windows saw %d presses down; the game\'s window seen in front: %s\n'):format(seen_presses, tostring(seen_focus)));
+        for i = 2, #more do f:write(xapp.scrub(more[i]), '\n'); end
         f:close();
-        say('What a bug report needs is in Windower\\addons\\xikeys\\data\\report.txt (no names in it). Attach it to the issue.');
+        say('Report written to Windower\\addons\\xikeys\\data\\report.txt (no names in it). Attach it to the issue.');
         return;
     end
-    if (not A.command(a)) then A.unknown(a); end
+    if (not A.command(a, (args[2] or ''):lower())) then A.unknown(a); end
 end);

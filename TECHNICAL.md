@@ -162,15 +162,16 @@ is named with it and it is written into the copies installed, never into the rep
 | Test | What |
 |---|---|
 | `tests/test_core.lua` | what counts where, the keyboard's + |
-| `tests/test_addon.lua` | Ashita's entry on a stand-in Ashita: the keyboard's state, typing, the commands |
-| `tests/test_windower.lua` | Windower's entry on a stand-in Windower and DLL: `setkey` pressed and let go, a lost key-up, every command, the settings, no DLL |
+| `tests/test_addon.lua` | Ashita's entry on a stand-in Ashita: the keyboard's state, typing, the commands, and the messages short (one line at load, the status at most 6 lines, the rest in `status all`, help one line) |
+| `tests/test_windower.lua` | Windower's entry on a stand-in Windower and DLL: `setkey` pressed and let go, a lost key-up, every command and its messages (as Ashita's), the settings, no DLL |
 | `tests/lua51_check.lua` | Windower's files: plain Lua 5.1 |
 | `tests/test_xireport.lua` | the suite's bug report (a shared file) |
 | `tools/test_xiver.py` | the version tool (a shared file): build numbers, the release made in the files, what may be packed, a pull request's rules (Python 3, git) |
 | `tests/test_wmodule.lua` | the DLL in Windower's own Lua (Windows, with Windower) |
 
 `bash tests/run.sh` runs the Lua tests; `bash tools/ci.sh` runs them, builds the DLL (warnings are errors) and refuses
-files that must not be shared. GitHub runs `tools/ci.sh`, `tools/test_xiver.py` and `python3 tools/xiver.py check` on
+files that must not be shared (that check needs git: where git can't read the checkout, a worktree made on Windows
+run from WSL, it says it skipped, and on GitHub that fails). GitHub runs `tools/ci.sh`, `tools/test_xiver.py` and `python3 tools/xiver.py check` on
 every push and pull request (`.github/workflows/checks.yml`), and `tools/xiver.py pr` on a pull request: it may not
 set a version or edit CHANGELOG.md.
 

@@ -12,6 +12,8 @@
 *   host.say(msg), host.save()  a line in the chat; the settings kept
 *   host.prefix                '/xk' or '//xk' (for the commands it names)
 *   host.version               the entry's version: the build installed (tools\install.ps1 stamps it)
+*   host.why                   (optional) why the loader's DLL didn't load (Windower's); nil when it did
+*   host.more()                (optional) the loader's own lines for /xk status all, as its report has them
 * and the settings (s.on). Plain Lua 5.1: no ffi, no bit library, nothing of either loader's.
 --]]
 
@@ -148,29 +150,47 @@ function app.new(host, s)
     end
 
     local P = host.prefix or '/xk';
-    -- the commands both loaders take: true when it was one (the entry handles report, and update on Ashita)
-    function A.command(a)
+    -- the one line at load (the suite's style): the build and whether it is on, or what went wrong in its place
+    function A.load_line()
+        if (host.why ~= nil) then return 'Couldn\'t load its DLL, so the keys are as the game has them. Type ' .. P .. ' status all for why.'; end
+        return A.s.on and ('%s on. %s for its commands.'):format(host.version or '?', P)
+            or ('%s, switched off. %s on to switch it on.'):format(host.version or '?', P);
+    end
+    -- /xk status after its build line: what a player needs, a line each (on or off, and what isn't working)
+    function A.status_lines()
+        local t = { A.s.on and 'On: the top row\'s + and 5 count as the keypad\'s where the game asks for them.'
+                    or ('Off: the keys are as the game has them. Type %s on to switch it on.'):format(P) };
+        if (host.why ~= nil) then t[#t + 1] = 'Couldn\'t load its DLL, so the keys are as the game has them.';
+        elseif (not A.menu_found()) then t[#t + 1] = 'Couldn\'t find the game\'s menus (the game may have been updated), so the keys are as the game has them.'; end
+        if (st.failed ~= nil) then t[#t + 1] = ('It caught an error. Type %s report for a bug report.'):format(P); end
+        return t;
+    end
+    -- the commands both loaders take: true when it was one (the entry handles report, and update on Ashita). b: the
+    -- word after it (status all)
+    function A.command(a, b)
         if (a == 'on' or a == 'off') then
             A.s.on = a == 'on';
             host.save();
-            host.say(a == 'on' and 'On: the top row\'s + and 5 count as the numeric keypad\'s where the game asks for them.' or 'Off: the keys are as the game has them.');
+            host.say(a == 'on' and 'On: the top row\'s + and 5 count as the keypad\'s where the game asks for them.' or 'Off: the keys are as the game has them.');
             return true;
         end
         if (a == 'status') then
             -- (the build running, and since when: a picture or video checked against a change is of the build that has it)
             host.say(('xikeys %s running, loaded at %s.'):format(host.version or '?', st.loaded_at or '?'));
-            for _, l in ipairs(A.report_lines()) do host.say(l); end
+            for _, l in ipairs(A.status_lines()) do host.say(l); end
+            -- status all: the report's lines as well (the menu, the + key, the presses; the loader's own after them),
+            -- with every path cut to its file's name as in Windower's report
+            if (b == 'all') then
+                for _, l in ipairs(A.report_lines()) do host.say(app.scrub(l)); end
+                for _, l in ipairs(host.more and host.more() or {}) do host.say(app.scrub(l)); end
+            end
             return true;
         end
-        if (a == '') then
-            if (not A.menu_found()) then host.say('It could not find the game\'s menus (the game may have been updated): the keys are as the game has them.'); return true; end
-            host.say(('%s: the top row\'s + works in menus (and makes up a name in the character creator), 5 changes the creator\'s view. Commands: %s'):format(A.s.on and 'On' or 'Off', A.commands()));
-            return true;
-        end
+        if (a == '') then A.unknown(a); return true; end
         return false;
     end
-    function A.commands() return P .. ' on | off | status | report' .. (host.update and ' | update [on|off|now]' or ''); end
-    function A.unknown(a) host.say(('"%s" is not one of its commands: %s'):format(a, A.commands())); end
+    -- help: one line of the main commands, and where every one is
+    function A.unknown() host.say(('Type %s on, off, status or report. Every command is in the README\'s Commands.'):format(P)); end
 
     return A;
 end

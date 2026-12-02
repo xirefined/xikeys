@@ -3,9 +3,10 @@
 * works in none of them: it takes the keypad's only. (Its "-" is taken from both.) With xikeys the top row's + (=) and 5
 * count as the keypad's where a hint asks for them.
 *
-*   /xk                  what it is doing
+*   /xk                  its main commands (help)
 *   /xk on | off         on or off (remembered)
-*   /xk status           the build running and when it loaded; what it sees: the menu, the + key, the presses
+*   /xk status           the build running and when it loaded; whether it is on, and what isn't working
+*   /xk status all       the same, then what it sees: the menu, the + key, the presses
 *   /xk report           what a bug report needs (no paths or names), on the clipboard and in report.txt
 *   /xk update [on|off|now]  the once-a-day check for a newer release on GitHub (it only tells you)
 *
@@ -15,7 +16,7 @@
 --]]
 
 addon.name      = 'xikeys';
-addon.author    = 'petreman';
+addon.author    = 'xirefined';
 addon.version   = '1.2.0';
 addon.desc      = 'The game\'s + and 5 shortcuts on keyboards without a numeric keypad.';
 addon.link      = 'https://github.com/xirefined/xikeys';
@@ -34,7 +35,7 @@ local defaults = T{ on = true, };
 local A = nil;
 
 local function say(m) print(chat.header(addon.name):append(chat.message(m))); end
-host.say, host.save, host.update, host.version = say, function () settings.save(); end, true, addon.version;
+host.say, host.save, host.version = say, function () settings.save(); end, addon.version;
 
 settings.register('settings', 'settings_update', function (s)
     if (s ~= nil and A ~= nil) then A.s = s; end
@@ -45,6 +46,7 @@ ashita.events.register('load', 'load_cb', function ()
     update.start('xirefined/xikeys');
     A = xapp.new(host, settings.load(defaults));
     A.start();
+    say(A.load_line());
 end);
 
 -- Each frame: what the game shows. (The keys follow it, a frame later at most.)
@@ -72,5 +74,5 @@ ashita.events.register('command', 'command_cb', function (e)
         say(report.run({ name = 'xikeys', short = 'xk', version = addon.version, dir = addon.path, lines = A.report_lines() }));
         return;
     end
-    if (not A.command(a)) then A.unknown(a); end
+    if (not A.command(a, (args[3] or ''):lower())) then A.unknown(a); end
 end);
