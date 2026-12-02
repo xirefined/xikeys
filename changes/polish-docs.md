@@ -1,0 +1,1 @@
+- The README names the game as the rest of the suite does, and the DLL entry says where to extract the zip again.
