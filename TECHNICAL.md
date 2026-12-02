@@ -170,7 +170,8 @@ is named with it and it is written into the copies installed, never into the rep
 | `tests/test_wmodule.lua` | the DLL in Windower's own Lua (Windows, with Windower) |
 
 `bash tests/run.sh` runs the Lua tests; `bash tools/ci.sh` runs them, builds the DLL (warnings are errors) and refuses
-files that must not be shared. GitHub runs `tools/ci.sh`, `tools/test_xiver.py` and `python3 tools/xiver.py check` on
+files that must not be shared (that check needs git: where git can't read the checkout, a worktree made on Windows
+run from WSL, it says it skipped, and on GitHub that fails). GitHub runs `tools/ci.sh`, `tools/test_xiver.py` and `python3 tools/xiver.py check` on
 every push and pull request (`.github/workflows/checks.yml`), and `tools/xiver.py pr` on a pull request: it may not
 set a version or edit CHANGELOG.md.
 
