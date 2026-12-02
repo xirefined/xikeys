@@ -130,7 +130,7 @@ On or off is the only setting, on by default: `/xk on`, `/xk off`. There's no se
 ## Uninstall
 
 1. Type `/addon unload xikeys` (Windower: `//lua unload xikeys`).
-2. Delete `addons\xikeys`.
+2. Close the game, then delete `addons\xikeys`: on Windower its DLL stays in use until the game closes.
 3. Remove its line from your Ashita script (Windower: `scripts\init.txt`).
 4. Optional, on Ashita: delete `config\addons\xikeys` too. It holds your setting and the update check's on/off.
 
