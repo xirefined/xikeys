@@ -1,6 +1,6 @@
 # xikeys
 
-Final Fantasy XI's **+** and **5** shortcuts on a keyboard without a numeric keypad.
+FINAL FANTASY XI's **+** and **5** shortcuts on a keyboard without a numeric keypad.
 
 Ashita v4 and Windower 4 · pre-release · MIT · changes no game files · on Ashita, checks GitHub once a day for a newer
 version
@@ -121,7 +121,7 @@ On or off is the only setting, on by default: `/xk on`, `/xk off`. There's no se
   longer.
 - **Change View doesn't work on the creator's name screen:** the game doesn't change the view there, with any keyboard.
 - **Windower says its DLL could not be loaded:** `xikeys-<version>-windower.dll` from the zip must be in
-  `addons\xikeys`, beside `xikeys.lua`, and of the same version. Extract the whole zip again.
+  `addons\xikeys`, beside `xikeys.lua`, and of the same version. Extract the whole zip into your Windower folder again.
 - **To report a problem:** type `/xk report`, open a [new issue](https://github.com/xirefined/xikeys/issues/new/choose)
   and paste it. It's on the clipboard, and in `addons\xikeys\report.txt`. On Windower, `//xk report` writes
   `addons\xikeys\data\report.txt`: attach that file. The report holds the versions, the menu open and the addons
