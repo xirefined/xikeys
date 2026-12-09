@@ -1,33 +1,26 @@
 # xikeys
 
-FINAL FANTASY XI's **+** and **5** shortcuts on a keyboard without a numeric keypad.
-
-The game's hints say "+" ("+ : Sort", "+ : Manage Settings", "Press + to generate a random name"), but the game only
-listens to the numeric keypad's +. On a tenkeyless or laptop keyboard, the key with a + on it does nothing. (The
-game's "-" works from both, which is why the menu opens.) xikeys makes the top row's keys count there.
+Makes FINAL FANTASY XI's + and 5 shortcuts work on a keyboard without a numeric keypad.
 
 <!-- screenshots: the maintainer adds them here (taken by hand; none generated) -->
 
-## What you get
+The game's hints ask for +, as in **"+ : Sort"**, **"+ : Manage Settings"** and **"Press + to generate a random
+name"**, but the game only takes the numeric keypad's +. The character creator's Change View likewise takes only the
+keypad's 5. So on a tenkeyless or laptop keyboard, these shortcuts do nothing. xikeys makes the top row's + and 5 count
+as the keypad's where the game asks for them. That's every menu with a + hint, the character list and the character
+creator. On a US keyboard the + is the = key, with no Shift needed.
 
-| Key (top row) | Where | What it does |
-|---|---|---|
-| **+** (on a US keyboard, the = key, no Shift needed) | Any menu with a "+" hint: items, storage, equipment, search... | What the hint says: sort, options |
-| **+** | Character list | Manage Settings |
-| **+** | Character creator, the name | Makes up a random name |
-| **5** | Character creator, every screen but the name | Changes the view |
+Each press of the top row's key is one press of the keypad's. While you type in the chat line, or on Ashita in another
+addon's text box, the keys type as usual. With no menu open they do what they always did. A numeric keypad, if you have
+one, works as before. xikeys finds the + on the keyboard layout the game's window uses, and follows a switch to another
+layout (Alt+Shift) within about 2 seconds.
 
-- **One press is one press** of the key the game listens for. Nothing is pressed for you.
-- **Only where it counts:** not while you type (a + in chat is a +; on Ashita, in another addon's text box too), and
-  not with no menu open. The keys keep what they do everywhere else.
-- **Your numeric keypad**, if you have one, works as before.
-- **Any keyboard layout:** xikeys finds the + on the layout the game's window uses (a German keyboard's is in a
-  different place from a US one's), and follows a switch to another (Alt+Shift) within about 2 seconds.
+It has been tested on Windows with a US keyboard, with Ashita and with Windower. Not tested yet: keyboard layouts
+other than US; holding + down, typing in chat and the character creator on Windower; and Linux or Wine.
 
 ## Requirements
 
-- [Ashita v4](https://www.ashitaxi.com/) or [Windower 4](https://www.windower.net/). Nothing else.
-- Windows. Linux and Wine: untested.
+- [Ashita v4](https://www.ashitaxi.com/) or [Windower 4](https://www.windower.net/).
 - Like every addon that changes the game, it's outside Square Enix's terms of service: use it at your own risk.
   Private servers have their own rules for addons, so check yours first.
 
@@ -39,29 +32,30 @@ game's "-" works from both, which is why the menu opens.) xikeys makes the top r
    Assets, not the green Code button.
 2. Extract it into your Ashita folder, the one with `ashita-cli.exe` in it (on HorizonXI: `HorizonXI\Game`). The files
    land in `addons\xikeys`.
-3. In game, type `/addon load xikeys`.
-4. Check it works: open your items and press the top row's +. The list sorts, and `/xk status all` counts the press.
-
-Optional: to load it every time, add `/addon load xikeys` to your Ashita script. That's the `.txt` file in Ashita's
-`scripts` folder that your launcher profile runs (often `default.txt`). To load the whole suite, see
-[Works with](#works-with).
+3. Add `/addon load xikeys` to your Ashita script, so it loads every time. That's the `.txt` file in Ashita's `scripts`
+   folder that your launcher profile runs (often `default.txt`). If the game is already running, also type
+   `/addon load xikeys`.
+4. Check it works: `/xk status` says the version and **"On: the top row's + and 5 count as the keypad's where the game
+   asks for them."** Open your items and press the top row's +, and the list sorts.
 
 ### Windower
 
-1. Download `xikeys-<version>-windower.zip` from [Releases](https://github.com/xirefined/xikeys/releases).
+1. Download `xikeys-<version>-windower.zip` from [Releases](https://github.com/xirefined/xikeys/releases). It holds a
+   small DLL that reads which menu is open, since Windower's Lua can't read the game's memory.
 2. Extract it into your Windower folder, the one with `Windower.exe` in it. The files land in `addons\xikeys`.
-3. In game, type `//lua load xikeys`.
-4. Check it works: open your items and press the top row's +. The list sorts, and `//xk status all` counts the press.
-
-Optional: to load it every time, add `lua load xikeys` to `Windower\scripts\init.txt`.
+3. Add `lua load xikeys` to `Windower\scripts\init.txt`, so it loads every time. If the game is already running, also
+   type `//lua load xikeys`.
+4. Check it works: `//xk status` says the version and **"On: the top row's + and 5 count as the keypad's where the game
+   asks for them."** Open your items and press the top row's +, and the list sorts.
 
 ## Update
 
 1. Download the new zip.
 2. Extract it where you extracted the first one, over the old files.
-3. Type `/addon reload xikeys` (Windower: `//lua reload xikeys`).
+3. If the game is running, type `/addon reload xikeys` (Windower: `//lua reload xikeys`). Otherwise the new version
+   loads the next time you start the game.
 
-Your setting is kept. On Ashita, xikeys says in the chat log when a newer release is out. It checks GitHub at most
+Your setting is kept. On Ashita, xikeys tells you in the chat log when a newer release is out. It checks GitHub at most
 once a day and reads only the version number. `/xk update off` turns the check off. Windower has no update check.
 
 ## Commands
@@ -71,21 +65,22 @@ Type `/xikeys` or `/xk` on Ashita, `//xikeys` or `//xk` on Windower.
 | Command | What it does |
 |---|---|
 | `/xk` | Says its main commands |
-| `/xk on` / `off` | Turns it on or off. Remembered |
-| `/xk status` | Says the build running and when it loaded, then whether xikeys is on, and anything that isn't working |
-| `/xk status all` | The same, then what it sees, for a bug report: the menu open, the + key, the presses counted |
+| `/xk on` / `off` | Turns xikeys on (the default) or off. Remembered |
+| `/xk status` | The version and when it loaded, and whether xikeys is on. It adds a line if the DLL didn't load, the game's menus weren't found, or it caught an error |
+| `/xk status all` | The same, plus the menu open, the + key and keyboard layout, and the presses counted (for bug reports) |
 | `/xk report` | Makes a bug report (see [Troubleshooting](#troubleshooting)) |
-| `/xk update on` / `off` / `now` | Turns the daily check for a newer release on or off, or checks at once (Ashita) |
+| `/xk update on` / `off` / `now` | Turns the daily update check on or off, or checks now. Ashita only |
 
 ## Settings
 
-On or off is the only setting, on by default: `/xk on`, `/xk off`. There's no settings window.
+xikeys has one setting, on or off (on by default).
 
-- **On Ashita** it's kept for each character, in `config\addons\xikeys` in your Ashita folder. Before you log in (the
-  title screen, the character list, the creator) it has a setting of its own. A character with no setting yet starts
-  on, whatever you set before logging in.
-- **On Windower** it's kept once for all characters, in `addons\xikeys\data\settings.xml`. You can also set it before
-  you log in, on the character list or in the character creator.
+On Ashita it's kept for each character, in `config\addons\xikeys` in your Ashita folder. Before you log in (the title
+screen, the character list and the creator) it has a setting of its own. A character with no setting yet starts on,
+whatever you set before logging in.
+
+On Windower one setting covers every character, in `addons\xikeys\data\settings.xml`. Setting it on the character list
+or in the creator is kept too.
 
 ## Works with
 
@@ -118,55 +113,47 @@ lua load xikeys
 ```
 <!-- /xirefined:load -->
 
-With other addons:
-
-- xikeys only reads which menu is open and presses the keypad's key, so it doesn't get in their way.
-
 ## Troubleshooting
 
-- **Nothing happens after loading it:** the folder must be `addons\xikeys`, not `addons\xikeys\xikeys` or
-  `addons\xikeys-main`. Move the files so `xikeys.lua` is directly in `addons\xikeys`.
-- **A + hint still does nothing:** type `/xk status` with the menu open. If it says it couldn't find the game's menus,
-  a game update has moved them, and xikeys needs an update too. Please report it (below).
-- **The game misses a very quick press now and then:** it does with the keypad's keys too. Hold the key a moment
-  longer.
-- **Change View doesn't work on the creator's name screen:** the game doesn't change the view there, with any keyboard.
-- **Windower says "Couldn't load its DLL":** `xikeys-<version>-windower.dll` from the zip must be in
-  `addons\xikeys`, beside `xikeys.lua`, and of the same version. Extract the whole zip into your Windower folder again.
-  `//xk status all` says why it didn't load.
-- **To report a problem:** type `/xk report`, open a [new issue](https://github.com/xirefined/xikeys/issues/new/choose)
-  and paste it. It's on the clipboard, and in `addons\xikeys\report.txt`. On Windower, `//xk report` writes
-  `addons\xikeys\data\report.txt`: attach that file. The report holds the versions, the menu open and the addons
-  loaded, and no paths or names.
+| What you see | What to do |
+|---|---|
+| Nothing happens after loading it | The folder must be `addons\xikeys`, not `addons\xikeys\xikeys` or `addons\xikeys-main`. Move the files so `xikeys.lua` is directly in `addons\xikeys`. |
+| On Windower, **"Couldn't load its DLL, so the keys are as the game has them."** | Extract the whole zip into your Windower folder again. `xikeys-<version>-windower.dll` must be in `addons\xikeys` beside `xikeys.lua`, with the same version. `//xk status all` says why it didn't load. |
+| A + hint still does nothing, and `/xk status` says **"Couldn't find the game's menus (the game may have been updated)"** | A game update moved the menus, so xikeys needs an update too. Report it. |
+| `/xk status` says **"It caught an error."** | Report it, with `/xk report`. |
+| The game misses a very quick press now and then | It does with the keypad's keys too. Hold the key a moment longer. |
+| 5 doesn't change the view on the creator's name screen | The game doesn't change the view there with any keyboard. Use 5 on the creator's other screens. |
+
+To report a problem, type `/xk report` and open a [new issue](https://github.com/xirefined/xikeys/issues/new/choose).
+On Ashita the report is on your clipboard, so paste it in. On Windower, attach `addons\xikeys\data\report.txt`. The
+report holds the versions, the menu open and xikeys' status, and no paths or names.
 
 ## Uninstall
 
-1. Type `/addon unload xikeys` (Windower: `//lua unload xikeys`).
-2. Close the game, then delete `addons\xikeys`: on Windower its DLL stays in use until the game closes.
-3. Remove its line from your Ashita script (Windower: `scripts\init.txt`).
-4. Optional, on Ashita: delete `config\addons\xikeys` too. It holds your setting and the update check's on/off.
+1. With the game closed, delete `addons\xikeys`. On Windower, that takes your setting with it.
+2. Remove its line from your Ashita script (Windower: `scripts\init.txt`).
+3. Optional, on Ashita: delete `config\addons\xikeys` too. It holds your setting and the update check setting.
 
 ## Build it yourself
 
-In Linux or WSL (Ubuntu: `sudo apt install luajit gcc-mingw-w64-i686 python3`), from a clone at a release tag (main
-holds changes waiting for the next release, and the packer refuses it):
+In Linux or WSL (Ubuntu: `sudo apt install luajit gcc-mingw-w64-i686 python3`), from a clone at a release tag:
 
 ```bash
 git checkout v<version>
 bash tools/release.sh       # tests, Windower's DLL, then build/release/xikeys-<version>.zip and -windower.zip
 ```
 
-`bash tools/ci.sh` runs every test and builds the DLL; none needs the game. One more test runs the DLL in
-Windower's own Lua, on Windows: `tools\install.ps1 -Windower <Windower folder>` runs it before it installs. GitHub
-builds each release's zips the same way from its tag (`.github/workflows/release.yml`). More:
-[TECHNICAL.md](TECHNICAL.md#build-and-install-from-source).
+`bash tools/ci.sh` runs every test and builds the DLL, and none needs the game. One more test runs the DLL in
+Windower's Lua, on Windows: `tools\install.ps1 -Windower <Windower folder>` runs it before it installs. GitHub builds
+each release's zips the same way from its tag. More in [TECHNICAL.md](TECHNICAL.md#build-and-install-from-source).
 
 ## Contributing
 
-Reports, ideas and fixes are welcome: see CONTRIBUTING.md in the [repository](https://github.com/xirefined/xikeys/blob/main/CONTRIBUTING.md).
+Bug reports and pull requests go to the [repository](https://github.com/xirefined/xikeys). How to set up and send a
+change is in [CONTRIBUTING.md](https://github.com/xirefined/xikeys/blob/main/CONTRIBUTING.md).
 
 ## Credits and licence
 
-MIT ([LICENSE](LICENSE)). The code is written with AI (Claude, by Anthropic) and tested in game. The
-pattern that finds the game's open menu is the one other Ashita addons use (minimapcontrol among them).
+MIT ([LICENSE](LICENSE)). The code is written with AI (Claude, by Anthropic) and tested in game. The pattern that finds
+the game's open menu is the one other Ashita addons use (minimapcontrol among them).
 How it works: [TECHNICAL.md](TECHNICAL.md). Changes: [CHANGELOG.md](CHANGELOG.md).
