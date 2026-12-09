@@ -2,9 +2,6 @@
 
 FINAL FANTASY XI's **+** and **5** shortcuts on a keyboard without a numeric keypad.
 
-Ashita v4 and Windower 4 · pre-release · MIT · changes no game files · on Ashita, checks GitHub once a day for a newer
-version
-
 The game's hints say "+" ("+ : Sort", "+ : Manage Settings", "Press + to generate a random name"), but the game only
 listens to the numeric keypad's +. On a tenkeyless or laptop keyboard, the key with a + on it does nothing. (The
 game's "-" works from both, which is why the menu opens.) xikeys makes the top row's keys count there.
@@ -92,25 +89,38 @@ On or off is the only setting, on by default: `/xk on`, `/xk off`. There's no se
 
 ## Works with
 
+xikeys is part of [xirefined](https://github.com/xirefined), a set of FFXI addons.
+
 <!-- xirefined:load (the same in every xirefined README; xihdui's tools/suite.py checks it) -->
-- Works on its own, and with the rest of the suite: xihdui, ximap, xirange, xiperf, xiwide, imguiscale, xikeys. To load
-  them all on Ashita, put these lines in your Ashita script in this order, xihdui first, right after `/load addons`
-  (so the title screen never flickers):
+The xirefined addons all work together. If you use several, load them in this order.
 
-  ```
-  /addon load xihdui
-  /addon load imguiscale
-  /addon load xiperf
-  /addon load xiwide
-  /addon load xirange
-  /addon load ximap
-  /addon load xikeys
-  ```
+On Ashita, in your Ashita script, right after `/load addons` (xihdui first, so the title screen doesn't flicker):
 
-  On Windower, add `lua load xihdui`, `lua load xiperf`, `lua load xiwide`, `lua load xirange`, `lua load ximap` and
-  `lua load xikeys` to `Windower\scripts\init.txt`, in that order. imguiscale is Ashita only.
+```
+/addon load xihdui
+/addon load imguiscale
+/addon load xiperf
+/addon load xiwide
+/addon load xirange
+/addon load ximap
+/addon load xikeys
+```
+
+On Windower, in `Windower\scripts\init.txt` (imguiscale is Ashita only):
+
+```
+lua load xihdui
+lua load xiperf
+lua load xiwide
+lua load xirange
+lua load ximap
+lua load xikeys
+```
 <!-- /xirefined:load -->
-- **Other addons:** xikeys only reads which menu is open and presses the keypad's key, so it doesn't get in their way.
+
+With other addons:
+
+- xikeys only reads which menu is open and presses the keypad's key, so it doesn't get in their way.
 
 ## Troubleshooting
 
