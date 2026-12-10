@@ -1,6 +1,22 @@
-# xikeys
+<div align="center">
 
-Makes FINAL FANTASY XI's + and 5 shortcuts work on a keyboard without a numeric keypad.
+# <img src="https://raw.githubusercontent.com/xirefined/xirefined-site/main/site/art/readme/name-xikeys.png" alt="xikeys" height="84">
+
+**Makes FINAL FANTASY XI's + and 5 shortcuts work on a keyboard without a numeric keypad.**
+
+<a href="https://www.playonline.com/ff11us/"><img src="https://raw.githubusercontent.com/xirefined/xirefined-site/main/site/art/readme/badge-ffxi.svg" alt="FINAL FANTASY XI"></a>
+<a href="https://www.ashitaxi.com/"><img src="https://raw.githubusercontent.com/xirefined/xirefined-site/main/site/art/readme/badge-ashita.svg" alt="Ashita v4"></a>
+<a href="https://www.windower.net/"><img src="https://raw.githubusercontent.com/xirefined/xirefined-site/main/site/art/readme/badge-windower.svg" alt="Windower 4"></a>
+<a href="LICENSE"><img src="https://raw.githubusercontent.com/xirefined/xirefined-site/main/site/art/readme/badge-mit.svg" alt="License: MIT"></a>
+
+<a href="https://github.com/xirefined/xikeys/releases/latest"><img src="https://raw.githubusercontent.com/xirefined/xirefined-site/main/site/art/readme/button-download.svg" alt="Download"></a>
+<a href="https://xirefined.com/#mod-xikeys"><img src="https://raw.githubusercontent.com/xirefined/xirefined-site/main/site/art/readme/button-website.svg" alt="Website"></a>
+<a href="CHANGELOG.md"><img src="https://raw.githubusercontent.com/xirefined/xirefined-site/main/site/art/readme/button-changelog.svg" alt="Changelog"></a>
+<a href="https://github.com/xirefined/xikeys/issues/new/choose"><img src="https://raw.githubusercontent.com/xirefined/xirefined-site/main/site/art/readme/button-bug.svg" alt="Report a bug"></a>
+
+</div>
+
+---
 
 <!-- screenshots: the maintainer adds them here (taken by hand; none generated) -->
 
