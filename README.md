@@ -4,16 +4,18 @@ Makes FINAL FANTASY XI's + and 5 shortcuts work on a keyboard without a numeric 
 
 <!-- screenshots: the maintainer adds them here (taken by hand; none generated) -->
 
-The game's hints ask for +, as in **"+ : Sort"**, **"+ : Manage Settings"** and **"Press + to generate a random
-name"**, but the game only takes the numeric keypad's +. The character creator's Change View likewise takes only the
-keypad's 5. So on a tenkeyless or laptop keyboard, these shortcuts do nothing. xikeys makes the top row's + and 5 count
-as the keypad's where the game asks for them. That's every menu with a + hint, the character list and the character
-creator. On a US keyboard the + is the = key, with no Shift needed.
+The game's hints ask for + (**"+ : Sort"**, **"+ : Manage Settings"**, **"Press + to generate a random name"**),
+and the character creator's Change View for 5. But the game only takes those keys from the numeric keypad, so on a
+tenkeyless or laptop keyboard these shortcuts do nothing.
 
-Each press of the top row's key is one press of the keypad's. While you type in the chat line, or on Ashita in another
-addon's text box, the keys type as usual. With no menu open they do what they always did. A numeric keypad, if you have
-one, works as before. xikeys finds the + on the keyboard layout the game's window uses, and follows a switch to another
-layout (Alt+Shift) within about 2 seconds.
+xikeys makes the top row's + and 5 count as the keypad's where the game asks for them:
+
+- In every menu with a + hint, the character list and the character creator.
+- On a US keyboard the + is the = key, with no Shift needed. On other layouts xikeys finds the +, and follows a switch
+  of layout (Alt+Shift) within about 2 seconds.
+- Each press is one press of the keypad's key.
+- In the chat line, or on Ashita in another addon's text box, the keys type as usual.
+- With no menu open, and on a numeric keypad, the keys work as before.
 
 It has been tested on Windows with a US keyboard, with Ashita and with Windower. Not tested yet: keyboard layouts
 other than US; holding + down, typing in chat and the character creator on Windower; and Linux or Wine.
