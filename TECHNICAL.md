@@ -106,7 +106,7 @@ Either could be blind to the game, and a blind one would cut every press short (
 on Ashita, in another addon of the suite; on Windower it is not measured). So each is trusted only once it has seen
 the game: the window, once the game's has been in front since loading; a key's state, once Windows has had that key
 down during the press. A blind call is never trusted, and the other still catches a lost key-up. `//xk report` says
-what each has seen (`Windows saw N presses down; the game's window seen in front: true`).
+what each has seen (`windows saw: N presses down` and `game window seen in front: true`).
 
 ## Checked in game
 

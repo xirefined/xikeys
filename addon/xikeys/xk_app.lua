@@ -82,7 +82,7 @@ function app.new(host, s)
     end
     -- (once, as it loads: the + key, and where the game keeps its menus)
     function A.start()
-        st.loaded_at = os.date('%H:%M:%S');
+        st.loaded_at = os.date('%H:%M');
         st.layout = layout();
         A.read_plus();
         A.find();
@@ -140,29 +140,35 @@ function app.new(host, s)
         st.down = did;
     end
 
+    -- the report's lines, and status all's: a lowercase 'label: values' each
     function A.report_lines()
-        return { ('%s; + is key 0x%02X%s%s; presses %d'):format(A.s.on and 'on' or 'off', st.plus_key, st.shifted and ' with Shift' or '',
-                     st.layout and (' (layout %08X)'):format(st.layout) or '', st.presses),
-                 ('menu "%s"%s%s; +: %s, 5: %s'):format(st.menu, st.typing and ', typing' or '', st.text_box and ', typing in another addon\'s box' or '',
-                     tostring(st.plus), tostring(st.five)),
-                 A.menu_found() and 'the game\'s menu: found' or 'the game\'s menu: NOT FOUND (this version of the game)',
-                 st.failed and ('failed: ' .. st.failed) or 'no errors' };
+        return { ('setting: %s, presses counted %d'):format(A.s.on and 'on' or 'off', st.presses),
+                 ('+ key: 0x%02X%s%s'):format(st.plus_key, st.shifted and ' with Shift' or '',
+                     st.layout and (', layout %08X'):format(st.layout) or ''),
+                 ('menu: "%s"%s%s'):format(st.menu, st.typing and ', typing' or '', st.text_box and ', typing in another addon\'s box' or ''),
+                 ('counted now: + %s, 5 %s'):format(tostring(st.plus), tostring(st.five)),
+                 A.menu_found() and 'the game\'s menus: found' or 'the game\'s menus: not found in this game version',
+                 'errors: ' .. (st.failed or 'none') };
     end
 
     local P = host.prefix or '/xk';
     -- the one line at load (the suite's style): the build and whether it is on, or what went wrong in its place
     function A.load_line()
-        if (host.why ~= nil) then return 'Couldn\'t load its DLL, so the keys are as the game has them. Type ' .. P .. ' status all for why.'; end
-        return A.s.on and ('%s on. %s for its commands.'):format(host.version or '?', P)
+        if (host.why ~= nil) then return A.dll_line(); end
+        return A.s.on and ('%s on. %s for its status.'):format(host.version or '?', P)
             or ('%s, switched off. %s on to switch it on.'):format(host.version or '?', P);
     end
-    -- /xk status after its build line: what a player needs, a line each (on or off, and what isn't working)
+    local ON = 'On: the top row\'s + and 5 work as the keypad\'s.';
+    function A.dll_line() return ('Not working: its DLL didn\'t load. Type %s status all for why.'):format(P); end
+    -- /xk status after its build line: what a player needs, a line each. On, or what keeps it from working in its
+    -- place (on Windower the DLL, else the game's menus not found); off, and that too; a caught error.
     function A.status_lines()
-        local t = { A.s.on and 'On: the top row\'s + and 5 count as the keypad\'s where the game asks for them.'
-                    or ('Off: the keys are as the game has them. Type %s on to switch it on.'):format(P) };
-        if (host.why ~= nil) then t[#t + 1] = 'Couldn\'t load its DLL, so the keys are as the game has them.';
-        elseif (not A.menu_found()) then t[#t + 1] = 'Couldn\'t find the game\'s menus (the game may have been updated), so the keys are as the game has them.'; end
-        if (st.failed ~= nil) then t[#t + 1] = ('It caught an error. Type %s report for a bug report.'):format(P); end
+        local why = (host.why ~= nil and A.dll_line())
+            or (not A.menu_found() and 'Not working: the game\'s menus weren\'t found. The game may have been updated.') or nil;
+        local t = {};
+        if (not A.s.on) then t[1] = ('Off. Type %s on to switch it on.'):format(P); end
+        t[#t + 1] = why or (A.s.on and ON) or nil;
+        if (st.failed ~= nil) then t[#t + 1] = ('Caught an error. Type %s report for a bug report.'):format(P); end
         return t;
     end
     -- the commands both loaders take: true when it was one (the entry handles report, and update on Ashita). b: the
@@ -171,22 +177,23 @@ function app.new(host, s)
         if (a == 'on' or a == 'off') then
             A.s.on = a == 'on';
             host.save();
-            host.say(a == 'on' and 'On: the top row\'s + and 5 count as the keypad\'s where the game asks for them.' or 'Off: the keys are as the game has them.');
+            host.say(a == 'on' and ON or 'Off. The keys are as the game has them.');
             return true;
         end
-        if (a == 'status') then
+        if (a == 'status' or a == '') then
+            if (a == 'status' and b ~= nil and b ~= '' and b ~= 'all') then host.say(('%s status takes all, or nothing.'):format(P)); return true; end
             -- (the build running, and since when: a picture or video checked against a change is of the build that has it)
-            host.say(('xikeys %s running, loaded at %s.'):format(host.version or '?', st.loaded_at or '?'));
+            host.say(('%s, loaded at %s.'):format(host.version or '?', st.loaded_at or '?'));
             for _, l in ipairs(A.status_lines()) do host.say(l); end
             -- status all: the report's lines as well (the menu, the + key, the presses; the loader's own after them),
             -- with every path cut to its file's name as in Windower's report
-            if (b == 'all') then
+            if (a == 'status' and b == 'all') then
                 for _, l in ipairs(A.report_lines()) do host.say(app.scrub(l)); end
                 for _, l in ipairs(host.more and host.more() or {}) do host.say(app.scrub(l)); end
             end
             return true;
         end
-        if (a == '') then A.unknown(a); return true; end
+        if (a == 'help') then A.unknown(a); return true; end
         return false;
     end
     -- help: one line of the main commands, and where every one is

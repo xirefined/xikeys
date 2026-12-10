@@ -4,7 +4,8 @@
 * keypad's where a hint asks for them. The same addon as on Ashita (xk_app.lua, xikeys_core.lua); this file is
 * Windower's: its events, commands and settings file. Windower has no settings window: every setting is a command.
 *
-*   //xk                 its main commands (help)
+*   //xk                 its status, as //xk status
+*   //xk help            its main commands
 *   //xk on | off        on or off (remembered, in data\settings.xml)
 *   //xk status          the build running and when it loaded; whether it is on, and what isn't working
 *   //xk status all      the same, then what it sees: the DLL, the menu, the + key, the presses
@@ -112,13 +113,13 @@ end);
 function host.more()
     return { host.why and ('DLL: ' .. host.why) or ('DLL: xikeys-' .. _addon.version .. '-windower.dll loaded'),
              ('held: numpad+ %s, numpad5 %s'):format(tostring(held.plus), tostring(held.five)),
-             ('Windows saw %d presses down; the game\'s window seen in front: %s'):format(seen_presses, tostring(seen_focus)) };
+             ('windows saw: %d presses down'):format(seen_presses),
+             ('game window seen in front: %s'):format(tostring(seen_focus)) };
 end
 
 windower.register_event('addon command', function (...)
     local args = { ... };
     local a = (args[1] or ''):lower();
-    if (a == 'help') then a = ''; end
     if (a == 'report') then
         local f = io.open(windower.addon_path .. 'data/report.txt', 'w');
         if (f == nil) then say('Couldn\'t write data\\report.txt.'); return; end

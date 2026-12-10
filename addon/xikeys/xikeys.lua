@@ -3,7 +3,8 @@
 * works in none of them: it takes the keypad's only. (Its "-" is taken from both.) With xikeys the top row's + (=) and 5
 * count as the keypad's where a hint asks for them.
 *
-*   /xk                  its main commands (help)
+*   /xk                  its status, as /xk status
+*   /xk help             its main commands
 *   /xk on | off         on or off (remembered)
 *   /xk status           the build running and when it loaded; whether it is on, and what isn't working
 *   /xk status all       the same, then what it sees: the menu, the + key, the presses

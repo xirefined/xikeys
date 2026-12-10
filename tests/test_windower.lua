@@ -89,7 +89,7 @@ local function last_said() return said[#said] or '' end
 local function frame() events['prerender']() end
 local function key(dik, down) phys[dik] = down; return events['keyboard'](dik, down, 0, false) end
 local function cmds() local t = table.concat(sent, '|'); sent = {}; return t end
-local loaded_at = '10:41:07'
+local loaded_at = '10:41'
 local function load_addon()
     events, said, sent = {}, {}, {}
     package.loaded['xikeys'], package.loaded['xk_app'], package.loaded['xk_host_windower'], package.loaded['xikeys_core'], package.loaded['xk_cdef'] = nil, nil, nil, nil, nil
@@ -105,7 +105,7 @@ check(loaded_from == addon_path .. 'xikeys-' .. _addon.version .. '-windower.dll
 for _, e in ipairs({ 'xk_mem_find', 'xk_mem_read', 'xk_vk_scan', 'xk_map_vk', 'xk_key_down', 'xk_focused', 'xk_layout' }) do check(bound[e] ~= nil, 'bound: ' .. e) end
 check(bound.xk_mem_find == 'usi' and bound.xk_mem_read == 'iipi' and bound.xk_vk_scan == 'ii' and bound.xk_map_vk == 'uii' and bound.xk_key_down == 'ii'
     and bound.xk_focused == 'i' and bound.xk_layout == 'u', 'their signatures from xk_cdef')
-check(#said == 1 and said[1] == '[xikeys] ' .. _addon.version .. ' on. //xk for its commands.', 'one line at load: ' .. table.concat(said, ' / '))
+check(#said == 1 and said[1] == '[xikeys] ' .. _addon.version .. ' on. //xk for its status.', 'one line at load: ' .. table.concat(said, ' / '))
 
 -- no menu: the top row's + is the game's
 set_menu(''); frame()
@@ -176,23 +176,26 @@ local before = saved
 events['addon command']('off'); check(saved == before + 1 and kept.on == false and kept.char == 'all', '//xk off before logging in: kept')
 events['addon command']('on'); check(saved == before + 2 and kept.on == true, '//xk on before logging in: kept')
 info.logged_in = true
-said = {}; events['addon command']()
-check(#said == 1 and last_said():find('Type //xk on, off, status or report.', 1, true), '//xk: one line, its commands: ' .. last_said())
+said = {}; events['addon command']('help')
+check(#said == 1 and last_said():find('Type //xk on, off, status or report.', 1, true), '//xk help: one line, its commands: ' .. last_said())
 check(not last_said():find('update', 1, true), '... no update check on Windower')
 -- (its first line: the build running and the time it loaded, not the time asked: a picture of a fix is of that build)
 local date = os.date; os.date = function () return '23:59:59' end
 said = {}; events['addon command']('status'); os.date = date
-check(said[1] == ('[xikeys] xikeys %s running, loaded at %s.'):format(_addon.version, loaded_at), '//xk status: the build and when it loaded first: ' .. tostring(said[1]))
+check(said[1] == ('[xikeys] %s, loaded at %s.'):format(_addon.version, loaded_at), '//xk status: the build and when it loaded first: ' .. tostring(said[1]))
+check(#said == 2 and said[2] == '[xikeys] On: the top row\'s + and 5 work as the keypad\'s.', '//xk status: healthy in two lines: ' .. table.concat(said, ' / '))
 check(#said >= 2 and #said <= 6 and said[2]:find('On:', 1, true) and not table.concat(said):find('key 0x', 1, true), '//xk status: short, the key only in status all: ' .. table.concat(said, ' / '))
+said = {}; events['addon command'](); check(#said == 2 and said[1] == ('[xikeys] %s, loaded at %s.'):format(_addon.version, loaded_at), '//xk: its status: ' .. table.concat(said, ' / '))
+said = {}; events['addon command']('status', 'al'); check(#said == 1 and said[1] == '[xikeys] //xk status takes all, or nothing.', '//xk status <word>: refused: ' .. table.concat(said, ' / '))
 said = {}; events['addon command']('status', 'all')
 local all = table.concat(said, '\n')
-check(all:find('menu "inventor"', 1, true) and all:find('key 0x0D', 1, true) and all:find('DLL: xikeys', 1, true), '//xk status all: the report\'s lines: ' .. all)
-check(all:find('presses 11', 1, true), '... the presses counted (11 so far): ' .. all)
+check(all:find('menu: "inventor"', 1, true) and all:find('+ key: 0x0D', 1, true) and all:find('DLL: xikeys', 1, true), '//xk status all: the report\'s lines: ' .. all)
+check(all:find('presses counted 11', 1, true), '... the presses counted (11 so far): ' .. all)
 said = {}; events['addon command']('nonsense'); check(#said == 1 and last_said():find('Type //xk on, off, status or report.', 1, true), 'a mistyped command: the help line')
 events['addon command']('report')
 local f = io.open(addon_path .. 'data/report.txt'); local rep = f and f:read('*a') or ''; if f then f:close() end
-check(rep:find('xikeys ' .. _addon.version .. ' on Windower 4', 1, true) and rep:find('DLL: xikeys', 1, true) and rep:find('the game\'s menu: found', 1, true), '//xk report writes data\\report.txt')
-check(rep:find('Windows saw %d+ presses down; the game\'s window seen in front: true'), '... and whether Windows sees the game\'s keys and window: ' .. rep)
+check(rep:find('xikeys ' .. _addon.version .. ' on Windower 4', 1, true) and rep:find('DLL: xikeys', 1, true) and rep:find('the game\'s menus: found', 1, true), '//xk report writes data\\report.txt')
+check(rep:find('windows saw: %d+ presses down') and rep:find('game window seen in front: true', 1, true), '... and whether Windows sees the game\'s keys and window: ' .. rep)
 check(last_said():find('report.txt', 1, true), '... and says where')
 
 -- the report holds no path: a caught error starts with its file's, which can hold the Windows user's name
@@ -200,7 +203,7 @@ read_error = [[C:\Users\John Smith\Windower\addons\xikeys\xk_app.lua:51: attempt
 frame(); read_error = nil
 events['addon command']('report')
 f = io.open(addon_path .. 'data/report.txt'); rep = f and f:read('*a') or ''; if f then f:close() end
-check(rep:find('failed: xk_app.lua:51: attempt to index a nil value', 1, true) and not rep:find('John', 1, true) and not rep:find('Users', 1, true),
+check(rep:find('errors: xk_app.lua:51: attempt to index a nil value', 1, true) and not rep:find('John', 1, true) and not rep:find('Users', 1, true),
     '//xk report: a caught error\'s path cut to its file\'s name: ' .. rep)
 frame()
 local scrub = require('xk_app').scrub
@@ -237,7 +240,7 @@ key(0x1B, true); key(0x1B, false); check(cmds() == '', 'layout switched: not loo
 for _ = 1, 20 do frame() end
 key(0x1B, true); check(cmds() == 'setkey numpad+ down', '... within 120 frames: German +, key 0x1B'); key(0x1B, false); cmds()
 key(0x0D, true); key(0x0D, false); check(cmds() == '', '... the US key no longer')
-said = {}; events['addon command']('status', 'all'); check(table.concat(said, '\n'):find('key 0x1B (layout 04070407)', 1, true), '//xk status all: the key and layout: ' .. table.concat(said, ' / '))
+said = {}; events['addon command']('status', 'all'); check(table.concat(said, '\n'):find('key: 0x1B, layout 04070407', 1, true), '//xk status all: the key and layout: ' .. table.concat(said, ' / '))
 layout = { vk = 0x1BB, sc = 0x0D, hkl = 0x04090409 }
 for _ = 1, 120 do frame() end
 key(0x0D, true); check(cmds() == 'setkey numpad+ down', '... switched back: the US key again'); key(0x0D, false); cmds()
@@ -255,9 +258,9 @@ key(0x0D, false); cmds()
 
 -- no DLL: said once, the keys the game's, commands still answer
 dll_present = false; load_addon(); set_menu('inventor'); frame()
-check(#said == 1 and said[1]:find('Couldn\'t load its DLL', 1, true), 'no DLL: said on load, one line: ' .. table.concat(said, ' / '))
+check(#said == 1 and said[1]:find('its DLL didn\'t load', 1, true), 'no DLL: said on load, one line: ' .. table.concat(said, ' / '))
 key(0x0D, true); key(0x0D, false); check(cmds() == '', 'no DLL: nothing pressed')
-said = {}; events['addon command']('status'); check(table.concat(said, '\n'):find('Couldn\'t load its DLL', 1, true) and #said <= 6, 'no DLL: //xk status says so')
+said = {}; events['addon command']('status'); check(table.concat(said, '\n'):find('Not working: its DLL didn\'t load.', 1, true) and #said <= 6, 'no DLL: //xk status says so')
 said = {}; events['addon command']('status', 'all'); check(table.concat(said, '\n'):find('DLL: xikeys-' .. _addon.version .. '-windower.dll not loaded', 1, true), 'no DLL: //xk status all says why')
 dll_present = true
 
