@@ -15,9 +15,12 @@ ffi.cdef[[
 
 local H = { prefix = '/xk' };
 
+-- (the pattern only where it is exactly once, as Windower's xi_find takes it: after a game update that matches it
+-- twice, xikeys stays off rather than follow whichever comes first. The last argument is which match, from 0)
 function H.find(pat, off)
-    local a = ashita.memory.find('FFXiMain.dll', 0, pat, off or 0, 0);
-    return a or 0;
+    local a = ashita.memory.find('FFXiMain.dll', 0, pat, off or 0, 0) or 0;
+    if (a ~= 0 and (ashita.memory.find('FFXiMain.dll', 0, pat, off or 0, 1) or 0) ~= 0) then return 0; end
+    return a;
 end
 function H.u32(a) return ashita.memory.read_uint32(a) or 0; end
 function H.str(a, n) return ashita.memory.read_string(a, n) or ''; end

@@ -35,7 +35,6 @@ local function say(m) windower.add_to_chat(207, '[xikeys] ' .. m); end
 -- log in, so //xk off on the character list or in the creator, where xikeys matters most, was not kept)
 host.say, host.save, host.version = say, function () config.save(s, 'all'); end, _addon.version;
 local A = xapp.new(host, s);
-config.register(s, function () A.s = s; end);     -- (another character's settings: read again by Windower's config)
 
 -- The keyboard as Windower hears it (DirectInput's numbers): the keys xikeys follows, 0x80 while down; and the keypad's
 -- keys it holds down now

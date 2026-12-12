@@ -22,7 +22,7 @@ Open an issue before anything bigger than a fix, so no one's work is wasted. The
 
 1. Fork the repository on GitHub, clone your fork, and make a branch for your change. Only the maintainer can push to the repository itself, so changes come from a fork. For a small fix you can skip the clone: edit the file on GitHub's website, and GitHub makes the fork for you and offers to open the pull request.
 2. Install the tools, in Linux or WSL (Ubuntu): `sudo apt install luajit gcc-mingw-w64-i686 python3`.
-3. Run the tests: `bash tools/ci.sh`. It runs every check, and none needs the game.
+3. Run the tests: `bash tools/ci.sh`, then `python tools/test_xiver.py` and `python tools/xiver.py check`. None needs the game.
 4. Make your change, and run them again.
 5. Try it in game: `.\tools\install.ps1 -Ashita <your Ashita folder>` runs the tests and copies xikeys into `addons\xikeys` (`-Windower <folder>` for Windower, which also builds its DLL and tests it in Windower's own Lua). Then `/addon reload xikeys`. `XIKEYS_ASHITA=<folder>` in `local.env` beside the README (not committed) saves typing the folder; with `XIKEYS_WINDOWER=<folder>` there too, one run installs both loaders, with one version (`-AshitaOnly`: Ashita's alone). `/xk status` then starts with the build running and when it loaded.
 6. Say what changes for players in a small file of its own, `changes/<name>.md`: the changelog's lines as they should read ([how](changes/README.md)). Lines only contributors care about start `- For contributors:`. Leave CHANGELOG.md and the version alone: a release writes them, and a pull request that touches either is refused.

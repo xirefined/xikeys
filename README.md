@@ -30,7 +30,7 @@ xikeys makes the top row's + and 5 count as the keypad's where the game asks for
 - In the chat line, or on Ashita in another addon's text box, the keys type as usual.
 - With no menu open, and on a numeric keypad, the keys work as before.
 
-It has been tested on Windows with a US keyboard, with Ashita and with Windower. Not tested yet: keyboard layouts other than US; holding + down, typing in chat and the character creator on Windower; and Linux or Wine.
+It has been tested on Windows with a US keyboard, with Ashita and with Windower. Not tested yet: keyboard layouts other than US; holding + down, typing in chat and the character creator on Windower; and Linux or Wine. On Windower, xikeys can't tell when you type in Windower's console (Insert), so = typed there with a game menu open may press the keypad's +.
 
 ## Requirements
 
@@ -141,7 +141,7 @@ git checkout v<version>
 bash tools/release.sh       # tests, Windower's DLL, then build/release/xikeys-<version>.zip and -windower.zip
 ```
 
-`bash tools/ci.sh` runs every test and builds the DLL, and none needs the game. One more test runs the DLL in Windower's Lua, on Windows: `tools\install.ps1 -Windower <Windower folder>` runs it before it installs. GitHub builds each release's zips the same way from its tag. More in [TECHNICAL.md](TECHNICAL.md#build-and-install-from-source).
+`bash tools/ci.sh` runs every Lua test, the docs check and the DLL build, and none needs the game; `python tools/test_xiver.py` and `python tools/xiver.py check` test the version tool. One more test runs the DLL in Windower's Lua, on Windows: `tools\install.ps1 -Windower <Windower folder>` runs it before it installs. GitHub builds each release's zips the same way from its tag. More in [TECHNICAL.md](TECHNICAL.md#build-and-install-from-source).
 
 ## Contributing
 

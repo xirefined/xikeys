@@ -1,0 +1,1 @@
+- Ashita: the game's menus are found only where their pattern is in the game's code exactly once, as on Windower, so a game update that changes it leaves the keys as the game has them.

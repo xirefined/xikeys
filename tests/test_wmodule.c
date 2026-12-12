@@ -31,7 +31,7 @@ int main(int argc, char **argv) {
     pushstring_t pushstring = (pushstring_t)GetProcAddress(m, "lua_pushstring");
     setfield_t setfield = (setfield_t)GetProcAddress(m, "lua_setfield");
     close_t close = (close_t)GetProcAddress(m, "lua_close");
-    if (!newstate || !openlibs || !loadfile || !pcall || !tolstring || !pushstring || !setfield) { printf("FAIL LuaCore.dll: not the Lua 5.1 expected\n"); return 1; }
+    if (!newstate || !openlibs || !loadfile || !pcall || !tolstring || !pushstring || !setfield || !close) { printf("FAIL LuaCore.dll: not the Lua 5.1 expected\n"); return 1; }
     lua_State *L = newstate();
     openlibs(L);
     pushstring(L, argv[2]); setfield(L, LUA_GLOBALSINDEX, "DLL");

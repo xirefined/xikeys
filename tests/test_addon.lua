@@ -19,13 +19,13 @@ package.loaded.xireport = { run = function (r) reported = r; return 'report copi
 local text_input = false                         -- (an ImGui text field has the keys: ImGui's WantTextInput)
 package.loaded.imgui = { GetIO = function () return { WantTextInput = text_input } end }
 
-local menu_text, input_open, unpacked = '', 0, true
+local menu_text, input_open, unpacked, twice = '', 0, true, false
 local events, said = {}, {}
 print = function (m) said[#said + 1] = m end
 ashita = {
     events = { register = function (ev, _, fn) events[ev] = fn end },
     memory = {
-        find = function (mod, _, pat, off) return (unpacked and mod == 'FFXiMain.dll' and pat == '8B480C85C974??8B510885D274??3B05') and 0x1000 + off or 0 end,
+        find = function (mod, _, pat, off, n) return (unpacked and mod == 'FFXiMain.dll' and pat == '8B480C85C974??8B510885D274??3B05' and (n == 0 or twice)) and 0x1000 + off + n or 0 end,
         read_uint32 = function (a) return ({ [0x1010] = 0x2000, [0x2000] = 0x3000, [0x3004] = 0x4000 })[a] or 0 end,
         read_string = function (a, k) return a == 0x4046 and menu_text:sub(1, k) or '' end,
     },
@@ -84,6 +84,11 @@ check(not cmd('/other'), 'another addon\'s command passes')
 unpacked = false; events['load'](); menu_text = 'menu    inventor'
 for _ = 1, 119 do frame() end; check(read(state(0x0D))[0x4E] == 0, 'not unpacked yet: nothing set')
 unpacked = true; frame(); check(read(state(0x0D))[0x4E] == 0x80, '... found on the next look: + set')
+
+-- a game update that matches the pattern twice: not taken (as Windower's xi_find), nothing set
+twice = true; events['load'](); for _ = 1, 120 do frame() end
+check(read(state(0x0D))[0x4E] == 0, 'the pattern twice in the game\'s code: not taken, nothing set')
+twice = false
 
 io.write(('test_addon.lua: %d checks, %d failed\n'):format(n, fails))
 os.exit(fails == 0 and 0 or 1)

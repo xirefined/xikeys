@@ -44,7 +44,7 @@ check)
     checks || exit 1; echo "checks pass ($(ver current))"; exit 0 ;;
 "") ;;
 *)
-    sed -n '2,19p' "$0"; exit 1 ;;
+    sed -n '2,16p' "$0"; exit 1 ;;
 esac
 
 # (only a release as made is packed; xiver.py says why not)
