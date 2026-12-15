@@ -32,6 +32,8 @@ xikeys makes the top row's + and 5 count as the keypad's where the game asks for
 
 It has been tested on Windows with a US keyboard, with Ashita and with Windower. Not tested yet: keyboard layouts other than US; holding + down, typing in chat and the character creator on Windower; and Linux or Wine. On Windower, xikeys can't tell when you type in Windower's console (Insert), so = typed there with a game menu open may press the keypad's +.
 
+The code is written by AI (Claude, by Anthropic). The maintainer decides what gets made and what ships. Changes are tested before they ship, and what hasn't been tested yet is listed above. [How AI is used and tested](docs/ai.md)
+
 ## Requirements
 
 - [Ashita v4](https://www.ashitaxi.com/) or [Windower 4](https://www.windower.net/).
@@ -149,4 +151,4 @@ Bug reports and pull requests go to the [repository](https://github.com/xirefine
 
 ## Credits and licence
 
-MIT ([LICENSE](LICENSE)). The code is written with AI (Claude, by Anthropic) and tested in game. The pattern that finds the game's open menu is the one other Ashita addons use (minimapcontrol among them). How it works: [TECHNICAL.md](TECHNICAL.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+MIT ([LICENSE](LICENSE)). The code is written by AI (Claude, by Anthropic). The pattern that finds the game's open menu is the one other Ashita addons use (minimapcontrol among them). How it works: [TECHNICAL.md](TECHNICAL.md). Changes: [CHANGELOG.md](CHANGELOG.md).

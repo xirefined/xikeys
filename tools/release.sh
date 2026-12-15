@@ -9,7 +9,7 @@
 #         xikeys-<version>.zip           Ashita v4's: addons/xikeys/ xikeys.lua, xikeys_core.lua, xk_app.lua,
 #                                        xk_host_ashita.lua, xiupdate.lua, xireport.lua
 #         xikeys-<version>-windower.zip  Windower 4's: addons/xikeys/ the files windower/MANIFEST lists (its DLL among them)
-#       each with LICENSE, README.md, TECHNICAL.md, CHANGELOG.md. Extracted into an Ashita v4 folder or a Windower
+#       each with LICENSE, README.md, TECHNICAL.md, CHANGELOG.md, docs/ai.md. Extracted into an Ashita v4 folder or a Windower
 #       folder, each lands in addons\xikeys.
 #       On GitHub (XIREFINED_CI=1) it runs the same: nothing in it needs the game.
 #   tools/release.sh check
@@ -56,7 +56,8 @@ rm -f "$root"/build/release/*.zip     # (only this version's zips there: GitHub'
 "$py" - "$root" "$v" <<'EOF'
 import sys, zipfile
 root, ver = sys.argv[1:]
-docs = [('LICENSE', 'LICENSE'), ('README.md', 'README.md'), ('TECHNICAL.md', 'TECHNICAL.md'), ('CHANGELOG.md', 'CHANGELOG.md')]
+docs = [('LICENSE', 'LICENSE'), ('README.md', 'README.md'), ('TECHNICAL.md', 'TECHNICAL.md'), ('CHANGELOG.md', 'CHANGELOG.md'),
+        ('docs/ai.md', 'docs/ai.md')]
 ashita = [(f'addon/xikeys/{f}', f) for f in ('xikeys.lua', 'xikeys_core.lua', 'xk_app.lua', 'xk_host_ashita.lua', 'xiupdate.lua', 'xireport.lua')]
 windower = []
 for line in open(f'{root}/windower/MANIFEST', encoding='utf-8'):

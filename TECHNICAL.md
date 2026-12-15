@@ -38,7 +38,7 @@ Windower's Lua cannot read the game's memory, so on Windower a small DLL does. `
 - **Invariant:** the key pressed is never changed, and nothing is pressed for you. The keypad's key is down only while the top row's key is down where it counts. On Windower it is let go as soon as that stops, on an error, and at unload.
 - **Invariant:** the files both loaders share are plain Lua 5.1, since Windower's Lua has no ffi and no LuaJIT. They hold nothing of either loader's; each loader's host file answers for it. `tests/lua51_check.lua` reads every file `windower/MANIFEST` lists for what only LuaJIT takes.
 - **Invariant:** the game's menu is found by its pattern (`app.MENU_PATTERN` in `xk_app.lua`), never by an address. While it is not found, nothing counts and the keys are the game's.
-- **Invariant:** the suite's files are changed only in xihdui, whose `tools/suite.py` copies them here. They are `dll/xi_chain.c`, `dll/xi_find.h`, `addon/xikeys/xiupdate.lua`, `addon/xikeys/xireport.lua`, `tests/lua51_check.lua`, `tests/test_xireport.lua`, `tools/xiver.py`, `tools/test_xiver.py` and the three workflows.
+- **Invariant:** the suite's files are changed only in xihdui, whose `tools/suite.py` copies them here. They are `dll/xi_chain.c`, `dll/xi_find.h`, `addon/xikeys/xiupdate.lua`, `addon/xikeys/xireport.lua`, `tests/lua51_check.lua`, `tests/test_xireport.lua`, `tools/xiver.py`, `tools/test_xiver.py`, `docs/ai.md` and the three workflows.
 
 ## How it works
 
